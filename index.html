@@ -2,18 +2,23 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ตารางออมเงิน 1 ปี • ภารกิจคู่รักปี 2570</title>
-    <meta name="description" content="ตารางออมเงินน้องมุกและพี่เบย์ เป้าหมายรวม 250,000 บาท ปี 2570">
-    <meta name="theme-color" content="#FFF8EB">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ออมคู่ 2570 — น้องมุก & พี่เบย์</title>
+
+    <!-- iOS PWA & Mobile Web App Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ออมคู่ 2570">
+    <meta name="theme-color" content="#FFF8EB">
+    <meta name="format-detection" content="telephone=no">
+
+    <meta name="description" content="ตารางออมเงินน้องมุกและพี่เบย์ พร้อมบันทึกออมเพิ่มพิเศษ ปี 2570">
+    <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Mali & Prompt -->
@@ -64,6 +69,7 @@
                         'planner': '0 4px 0px rgba(92, 64, 51, 0.12), 0 8px 20px rgba(92, 64, 51, 0.06)',
                         'btn-mook': '0 3px 0px #E11D48',
                         'btn-bay': '0 3px 0px #0284C7',
+                        'btn-gold': '0 3px 0px #D97706',
                         'btn-soft': '0 3px 0px rgba(92, 64, 51, 0.15)',
                     }
                 }
@@ -78,6 +84,8 @@
             background-size: 20px 20px;
             color: #4A3228;
             -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
         }
         .font-cute {
             font-family: 'Mali', cursive;
@@ -110,14 +118,13 @@
             transform: translateX(-50%) rotate(-1deg);
             width: 110px;
         }
-        /* Custom Checkbox Animation */
+        /* Tactile Button Pop */
         .check-pop {
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
         }
         .check-pop:active {
-            transform: scale(0.92);
+            transform: scale(0.94);
         }
-        /* Hide scrollbar for clean table horizontal scroll if needed */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -132,17 +139,164 @@
         .animate-float {
             animation: floatSlow 3s ease-in-out infinite;
         }
+        /* Bottom Sheet Slide Animation */
+        .sheet-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .sheet-panel {
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+        }
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-24 selection:bg-mook-200 selection:text-cocoa-900">
+<body class="min-h-screen selection:bg-mook-200 selection:text-cocoa-900">
 
     <!-- Toast Notification (Floating Encouragement) -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4" style="margin-top: env(safe-area-inset-top);">
         <div id="toast-box" class="bg-white/95 backdrop-blur-md border-2 border-amber-300 rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3">
             <span id="toast-icon" class="text-2xl animate-bounce">🎉</span>
             <div class="flex-1">
                 <p id="toast-title" class="font-cute font-bold text-sm text-cocoa-800">เก่งมากเลย!</p>
                 <p id="toast-msg" class="text-xs text-cocoa-700">บันทึกยอดออมเรียบร้อยแล้ว</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Sheet Modal: Edit Extra Savings & Notes -->
+    <div id="extra-sheet" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div id="extra-sheet-backdrop" onclick="closeExtraSheet()" class="sheet-backdrop fixed inset-0 bg-cocoa-900/50 backdrop-blur-xs opacity-0"></div>
+        
+        <!-- Sheet Panel -->
+        <div id="extra-sheet-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-cream-50 border-t-2 border-x-2 border-cream-300 rounded-t-[2rem] shadow-2xl transform translate-y-full max-h-[90vh] flex flex-col">
+            
+            <!-- Drag Handle -->
+            <div class="pt-3 pb-1 flex justify-center shrink-0" onclick="closeExtraSheet()">
+                <div class="w-12 h-1.5 rounded-full bg-cream-300"></div>
+            </div>
+
+            <!-- Sheet Header -->
+            <div class="px-5 pb-3 border-b border-cream-200 flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                        ✨ บันทึกยอดออม & ออมเพิ่มพิเศษ
+                    </span>
+                    <h3 id="sheet-month-title" class="font-cute font-bold text-xl text-cocoa-800 mt-1">
+                        เดือนมกราคม 70
+                    </h3>
+                </div>
+                <button onclick="closeExtraSheet()" class="w-9 h-9 rounded-full bg-cream-200 hover:bg-cream-300 text-cocoa-800 flex items-center justify-center font-bold transition active:scale-90" aria-label="ปิดหน้าต่าง">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Person Switcher Tabs inside Sheet -->
+            <div class="px-5 pt-3 shrink-0">
+                <div class="grid grid-cols-2 gap-2 bg-cream-200/80 p-1.5 rounded-2xl">
+                    <button id="sheet-tab-mook" onclick="switchSheetTab('mook')" class="py-2.5 px-3 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                        <span>🌷</span> ฝั่งน้องมุก
+                    </button>
+                    <button id="sheet-tab-bay" onclick="switchSheetTab('bay')" class="py-2.5 px-3 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                        <span>🐻</span> ฝั่งพี่เบย์
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Form Content -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                
+                <!-- 1. Minimum Savings Toggle Box -->
+                <div id="sheet-min-box" onclick="toggleSheetMinCheck()" class="cursor-pointer rounded-2xl p-3.5 border-2 transition flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div id="sheet-min-checkbox" class="w-7 h-7 rounded-xl flex items-center justify-center font-bold text-base border-2 transition">
+                            ✓
+                        </div>
+                        <div>
+                            <p class="font-cute font-bold text-sm text-cocoa-800">ออมขั้นต่ำประจำเดือนนี้</p>
+                            <p id="sheet-min-subtext" class="text-xs text-cocoa-700/75">เป้าหมายขั้นต่ำ 8,300 บาท</p>
+                        </div>
+                    </div>
+                    <span id="sheet-min-amount-badge" class="font-cute font-bold text-base px-2.5 py-1 rounded-xl bg-white border">
+                        8,300 ฿
+                    </span>
+                </div>
+
+                <!-- 2. Extra Savings Input Box -->
+                <div class="bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="sheet-extra-input" class="font-cute font-bold text-sm text-amber-800 flex items-center gap-1.5">
+                            <span>✨</span> ออมเพิ่มพิเศษจากขั้นต่ำ (บาท)
+                        </label>
+                        <button type="button" onclick="clearSheetExtra()" class="text-xs font-semibold text-rose-500 hover:text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 active:scale-95">
+                            ล้างค่า (0)
+                        </button>
+                    </div>
+
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 font-cute font-bold text-lg text-amber-500">+</span>
+                        <input id="sheet-extra-input" type="number" inputmode="numeric" min="0" step="100" placeholder="0" oninput="onSheetInputChange()"
+                            class="w-full pl-8 pr-12 py-3 rounded-xl bg-amber-50/60 border-2 border-amber-200 focus:border-amber-400 focus:bg-white focus:outline-none font-cute font-bold text-2xl text-cocoa-900">
+                        <span class="absolute right-4 font-cute font-bold text-sm text-cocoa-700/70">บาท</span>
+                    </div>
+
+                    <!-- Quick Add Chips -->
+                    <div class="grid grid-cols-4 gap-1.5 mt-2.5">
+                        <button type="button" onclick="addQuickExtra(500)" class="check-pop py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-cute font-bold text-xs border border-amber-300">
+                            +500
+                        </button>
+                        <button type="button" onclick="addQuickExtra(1000)" class="check-pop py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-cute font-bold text-xs border border-amber-300">
+                            +1,000
+                        </button>
+                        <button type="button" onclick="addQuickExtra(2000)" class="check-pop py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-cute font-bold text-xs border border-amber-300">
+                            +2,000
+                        </button>
+                        <button type="button" onclick="addQuickExtra(5000)" class="check-pop py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-cute font-bold text-xs border border-amber-300">
+                            +5,000
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Short Note Input -->
+                <div class="bg-white rounded-2xl p-3.5 border-2 border-cream-200">
+                    <label for="sheet-note-input" class="block font-cute font-bold text-xs text-cocoa-800 mb-1.5">
+                        📝 โน้ตช่วยจำสั้นๆ (ไม่บังคับ)
+                    </label>
+                    <input id="sheet-note-input" type="text" maxlength="60" oninput="onSheetNoteChange()"
+                        placeholder="เช่น เงินโบนัส, ขายของได้, เงินเหลือค่าขนม..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-cocoa-700 focus:bg-white focus:outline-none text-sm text-cocoa-800">
+                    <!-- Quick Note Tags -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2">
+                        <button type="button" onclick="setQuickNote('เงินโบนัส 🎉')" class="px-2.5 py-1 rounded-lg bg-cream-100 text-[11px] text-cocoa-700 border border-cream-200 whitespace-nowrap active:scale-95">เงินโบนัส 🎉</button>
+                        <button type="button" onclick="setQuickNote('รายได้เสริม ✨')" class="px-2.5 py-1 rounded-lg bg-cream-100 text-[11px] text-cocoa-700 border border-cream-200 whitespace-nowrap active:scale-95">รายได้เสริม ✨</button>
+                        <button type="button" onclick="setQuickNote('เงินเหลือเก็บ 🐷')" class="px-2.5 py-1 rounded-lg bg-cream-100 text-[11px] text-cocoa-700 border border-cream-200 whitespace-nowrap active:scale-95">เงินเหลือเก็บ 🐷</button>
+                        <button type="button" onclick="setQuickNote('ปิดยอดให้ครบกลมๆ 💖')" class="px-2.5 py-1 rounded-lg bg-cream-100 text-[11px] text-cocoa-700 border border-cream-200 whitespace-nowrap active:scale-95">ปิดยอดกลมๆ 💖</button>
+                    </div>
+                </div>
+
+                <!-- 4. Live Calculation Summary Box -->
+                <div id="sheet-summary-card" class="rounded-2xl p-3.5 border-2 text-center">
+                    <p class="text-[11px] text-cocoa-700/80 mb-0.5">สรุปยอดออมของคนนี้ในเดือนนี้</p>
+                    <p id="sheet-formula-text" class="font-cute font-bold text-sm sm:text-base text-cocoa-900">
+                        ขั้นต่ำ 8,300 + ออมเพิ่ม 0 = 8,300 ฿
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Sticky Save Footer -->
+            <div class="px-5 pt-3 border-t border-cream-200 bg-cream-50 shrink-0">
+                <button onclick="saveSheetChanges()" class="check-pop w-full py-3.5 rounded-2xl bg-gradient-to-r from-mook-500 via-amber-500 to-bay-500 text-white font-cute font-bold text-base shadow-lg flex items-center justify-center gap-2">
+                    <span>💾</span> บันทึกข้อมูลเดือนนี้
+                </button>
             </div>
         </div>
     </div>
@@ -155,7 +309,7 @@
             </div>
             <h3 class="font-cute font-bold text-xl text-center text-cocoa-800 mb-2">เริ่มนับหนึ่งใหม่เหรอคะ?</h3>
             <p class="text-sm text-center text-cocoa-700/80 mb-6 leading-relaxed">
-                ข้อมูลการติ๊กออมเงินทั้งหมดของ <span class="font-semibold text-mook-600">น้องมุก</span> และ <span class="font-semibold text-bay-600">พี่เบย์</span> จะถูกล้างกลับเป็น 0 บาทนะ แน่ใจไหมเอ่ย?
+                ข้อมูลการติ๊ก ยอดออมเพิ่มพิเศษ และโน้ตทั้งหมดของ <span class="font-semibold text-mook-600">น้องมุก</span> และ <span class="font-semibold text-bay-600">พี่เบย์</span> จะถูกล้างกลับเป็น 0 บาทนะ แน่ใจไหมเอ่ย?
             </p>
             <div class="grid grid-cols-2 gap-3">
                 <button onclick="closeResetModal()" class="py-3 px-4 rounded-2xl bg-cream-200 hover:bg-cream-300 text-cocoa-800 font-semibold text-sm transition active:scale-95">
@@ -169,17 +323,16 @@
     </div>
 
     <!-- Main Mobile Container -->
-    <div class="max-w-lg mx-auto px-3.5 pt-5">
+    <div class="max-w-lg mx-auto px-3.5 pt-4">
         
         <!-- Header Banner (Planner Style) -->
-        <header class="relative bg-cream-50 border-2 border-cream-300 rounded-3xl p-4 pt-5 mb-5 shadow-planner washi-tape-gold text-center">
-            <!-- Cute Bunting Flags SVG -->
+        <header class="relative bg-cream-50 border-2 border-cream-300 rounded-3xl p-4 pt-5 mb-4 shadow-planner washi-tape-gold text-center">
             <div class="flex justify-center items-center gap-1.5 mb-1.5">
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-mook-400"></span>
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-bay-400"></span>
                 <span class="text-xs font-cute font-bold tracking-wide text-amber-700 bg-amber-100 px-3 py-0.5 rounded-full border border-amber-200">
-                    ✨ PLANNER 2570 ✨
+                    ✨ PLANNER 2570 • PWA ✨
                 </span>
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-bay-400"></span>
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -187,10 +340,10 @@
             </div>
 
             <h1 class="font-cute font-bold text-xl sm:text-2xl text-cocoa-800 leading-snug">
-                ตารางออมเงิน 1 ปี • ภารกิจคู่รักปี 2570
+                ออมคู่ 2570 — น้องมุก & พี่เบย์
             </h1>
             <p class="text-xs sm:text-sm text-cocoa-700/85 mt-1 font-medium">
-                ระยะเวลา: มกราคม – ธันวาคม 2570 | เป้าหมายรวม <span class="text-amber-700 font-bold underline decoration-amber-300 decoration-2">250,000 บาท</span> 💖
+                ม.ค. – ธ.ค. 2570 | เป้าขั้นต่ำ <span class="text-amber-700 font-bold underline decoration-amber-300 decoration-2">250,000 บาท</span> 💖
             </p>
         </header>
 
@@ -198,39 +351,51 @@
         <section aria-label="สรุปยอดออมเงิน" class="space-y-3.5 mb-5">
             
             <!-- Combined Total Goal Card -->
-            <div class="bg-gradient-to-br from-cream-50 via-white to-amber-50/70 border-2 border-amber-200 rounded-3xl p-4 shadow-planner relative overflow-hidden">
+            <div class="bg-gradient-to-br from-cream-50 via-white to-amber-50/80 border-2 border-amber-200 rounded-3xl p-4 shadow-planner relative overflow-hidden">
                 <div class="flex items-center justify-between mb-1.5">
                     <div class="flex items-center gap-2">
                         <span class="text-2xl animate-float">🐷</span>
                         <div>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-lg">ยอดออมรวม 2 ฝั่ง</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-lg">ยอดออมสะสมรวมทั้งหมด</span>
                             <h2 class="font-cute font-bold text-base text-cocoa-800 mt-0.5">กระปุกรวมของเราสองคน</h2>
                         </div>
                     </div>
                     <div class="text-right">
-                        <span id="total-percent-badge" class="inline-block font-cute font-bold text-lg text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-2xl">
+                        <span id="total-percent-badge" class="inline-block font-cute font-bold text-base sm:text-lg text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-2xl">
                             0%
                         </span>
                     </div>
                 </div>
 
-                <!-- Big Total Amount Display -->
-                <div class="flex items-baseline justify-between my-2 bg-cream-100/70 rounded-2xl px-3.5 py-2.5 border border-cream-200">
-                    <div>
-                        <p class="text-[11px] text-cocoa-700/70">ออมได้แล้วตอนนี้</p>
-                        <p class="font-cute font-bold text-2xl sm:text-3xl text-cocoa-900">
-                            <span id="total-saved">0</span> <span class="text-sm font-normal text-cocoa-700">บาท</span>
-                        </p>
+                <!-- Big Total Amount Display (Minimum + Extra) -->
+                <div class="my-2 bg-cream-100/80 rounded-2xl px-3.5 py-3 border border-cream-200">
+                    <div class="flex items-baseline justify-between">
+                        <div>
+                            <p class="text-[11px] text-cocoa-700/75">ออมได้จริงทั้งหมด (ขั้นต่ำ + ออมเพิ่ม)</p>
+                            <p class="font-cute font-bold text-2xl sm:text-3xl text-cocoa-900 mt-0.5">
+                                <span id="total-saved">0</span> <span class="text-sm font-normal text-cocoa-700">บาท</span>
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-cocoa-700/70">เป้าขั้นต่ำ</p>
+                            <p class="font-cute font-bold text-base text-cocoa-800">250,000 ฿</p>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <p class="text-[11px] text-cocoa-700/70">เป้าหมายสิ้นปี</p>
-                        <p class="font-cute font-bold text-base text-amber-700">250,000 ฿</p>
+
+                    <!-- Breakdown Badges: Base Plan vs Extra Savings -->
+                    <div class="mt-2.5 pt-2 border-t border-cream-200/90 flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                        <span class="text-cocoa-700/85 font-medium">
+                            📌 ตามแผนขั้นต่ำ: <strong id="total-base-saved" class="text-cocoa-900">0</strong> / 250,000 ฿
+                        </span>
+                        <span id="total-extra-badge" class="inline-flex items-center gap-1 font-cute font-bold text-amber-800 bg-amber-200/80 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                            ✨ ออมเพิ่มพิเศษสะสม: +0 ฿
+                        </span>
                     </div>
                 </div>
 
                 <!-- Combined Progress Bar -->
                 <div class="w-full h-4 bg-cream-200 rounded-full p-0.5 border border-cream-300 overflow-hidden">
-                    <div id="total-progress-bar" class="h-full rounded-full bg-gradient-to-r from-mook-400 via-amber-400 to-bay-400 transition-all duration-500 ease-out flex items-center justify-end pr-1.5" style="width: 0%">
+                    <div id="total-progress-bar" class="h-full rounded-full bg-gradient-to-r from-mook-400 via-amber-400 to-bay-400 transition-all duration-500 ease-out" style="width: 0%">
                     </div>
                 </div>
                 <div class="flex justify-between items-center mt-1.5 text-[11px] text-cocoa-700/80">
@@ -254,19 +419,23 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-cocoa-700/75 leading-tight mb-2">
-                            เป้า <strong class="text-mook-600">100,000 ฿</strong><br>
+                            เป้าขั้นต่ำ <strong class="text-mook-600">100,000 ฿</strong><br>
                             <span class="text-[10px]">(8,300 - 8,700/ด.)</span>
                         </p>
                     </div>
 
-                    <div class="bg-white/85 rounded-2xl p-2.5 border border-mook-200/80">
+                    <div class="bg-white/90 rounded-2xl p-2.5 border border-mook-200/80">
                         <div class="flex items-baseline justify-between mb-1">
-                            <span class="text-[10px] text-cocoa-700/70">สะสม</span>
+                            <span class="text-[10px] text-cocoa-700/70">สะสมรวม</span>
                             <span id="mook-count" class="text-[10px] font-semibold text-mook-500">0/12 ด.</span>
                         </div>
-                        <p class="font-cute font-bold text-lg text-mook-600 leading-none mb-2">
+                        <p class="font-cute font-bold text-lg text-mook-600 leading-none mb-1.5">
                             <span id="mook-saved">0</span> <span class="text-xs font-normal">฿</span>
                         </p>
+                        <!-- Mook Extra Badge -->
+                        <div id="mook-extra-pill" class="mb-2 inline-block text-[10px] font-cute font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-lg">
+                            ✨ ออมเพิ่ม +0 ฿
+                        </div>
                         <!-- Mook Progress Bar -->
                         <div class="w-full h-2.5 bg-mook-100 rounded-full overflow-hidden">
                             <div id="mook-progress-bar" class="h-full bg-mook-400 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -286,19 +455,23 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-cocoa-700/75 leading-tight mb-2">
-                            เป้า <strong class="text-bay-600">150,000 ฿</strong><br>
+                            เป้าขั้นต่ำ <strong class="text-bay-600">150,000 ฿</strong><br>
                             <span class="text-[10px]">(12,500/ด. สม่ำเสมอ)</span>
                         </p>
                     </div>
 
-                    <div class="bg-white/85 rounded-2xl p-2.5 border border-bay-200/80">
+                    <div class="bg-white/90 rounded-2xl p-2.5 border border-bay-200/80">
                         <div class="flex items-baseline justify-between mb-1">
-                            <span class="text-[10px] text-cocoa-700/70">สะสม</span>
+                            <span class="text-[10px] text-cocoa-700/70">สะสมรวม</span>
                             <span id="bay-count" class="text-[10px] font-semibold text-bay-500">0/12 ด.</span>
                         </div>
-                        <p class="font-cute font-bold text-lg text-bay-600 leading-none mb-2">
+                        <p class="font-cute font-bold text-lg text-bay-600 leading-none mb-1.5">
                             <span id="bay-saved">0</span> <span class="text-xs font-normal">฿</span>
                         </p>
+                        <!-- Bay Extra Badge -->
+                        <div id="bay-extra-pill" class="mb-2 inline-block text-[10px] font-cute font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-lg">
+                            ✨ ออมเพิ่ม +0 ฿
+                        </div>
                         <!-- Bay Progress Bar -->
                         <div class="w-full h-2.5 bg-bay-100 rounded-full overflow-hidden">
                             <div id="bay-progress-bar" class="h-full bg-bay-400 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -333,6 +506,9 @@
                     <button onclick="setFilter('completed')" id="filter-completed" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream-200 text-cocoa-700 hover:bg-cream-300 transition whitespace-nowrap">
                         ✅ ออมครบแล้ว
                     </button>
+                    <button onclick="setFilter('extra')" id="filter-extra" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream-200 text-cocoa-700 hover:bg-cream-300 transition whitespace-nowrap">
+                        ✨ มีออมเพิ่ม
+                    </button>
                 </div>
                 <button onclick="openResetModal()" title="รีเซ็ตข้อมูล" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-200 transition active:scale-95 shrink-0" aria-label="รีเซ็ตข้อมูล">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -364,10 +540,10 @@
             </div>
             <p class="text-xs sm:text-sm text-cocoa-800 font-medium leading-relaxed">
                 <span class="text-mook-600 font-bold">น้องมุก 100,000 บาท</span> + <span class="text-bay-600 font-bold">พี่เบย์ 150,000 บาท</span><br>
-                = ยอดรวม <span class="font-cute font-bold text-base text-amber-700">250,000 บาท</span> สำเร็จไปด้วยกัน!
+                = เป้าขั้นต่ำ <span class="font-cute font-bold text-base text-amber-700">250,000 บาท</span> (ยิ่งออมเพิ่ม ยิ่งถึงฝันไว!)
             </p>
             <p class="text-[11px] text-cocoa-700/60 mt-2">
-                💾 ระบบบันทึกการติ๊กอัตโนมัติในเครื่องนี้ สามารถปิดแล้วกลับมาติ๊กต่อได้ทุกเดือน
+                📲 แนะนำ: กดปุ่มแชร์ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" เพื่อใช้งานเป็นแอปได้เลย
             </p>
         </footer>
 
@@ -390,48 +566,92 @@
             { id: 12, month: "ธันวาคม 70", shortMonth: "ธ.ค. 70", emoji: "🎉", milestone: "ภารกิจสำเร็จ 100%!", mookAmount: 8700, mookCum: 100000, bayAmount: 12500, bayCum: 150000, totalCum: 250000 }
         ];
 
-        const STORAGE_KEY = 'couple_savings_2570_mook_bay_v1';
+        const STORAGE_KEY = 'couple_savings_2570_mook_bay_v2';
 
         // App State
         let state = {
-            checks: {}, // { 1: { mook: false, bay: false }, ... }
-            viewMode: 'card', // 'card' or 'table'
-            filter: 'all' // 'all', 'pending', 'completed'
+            records: {}, // { 1: { mook: false, bay: false, mookExtra: 0, bayExtra: 0, mookNote: '', bayNote: '' }, ... }
+            viewMode: 'card',
+            filter: 'all'
+        };
+
+        // Temporary Draft State for Bottom Sheet
+        let sheetDraft = {
+            monthId: 1,
+            activePerson: 'mook',
+            mook: false,
+            bay: false,
+            mookExtra: 0,
+            bayExtra: 0,
+            mookNote: '',
+            bayNote: ''
         };
 
         let toastTimeout = null;
 
-        // Initialize Default Checks Structure
-        function getDefaultChecks() {
+        // Default Empty Record Structure
+        function getDefaultRecords() {
             const initial = {};
             SAVINGS_PLAN.forEach(item => {
-                initial[item.id] = { mook: false, bay: false };
+                initial[item.id] = {
+                    mook: false,
+                    bay: false,
+                    mookExtra: 0,
+                    bayExtra: 0,
+                    mookNote: '',
+                    bayNote: ''
+                };
             });
             return initial;
         }
 
-        // Load from localStorage safely
+        // Load from localStorage safely (with migration from v1 if present)
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    state.checks = { ...getDefaultChecks(), ...(parsed.checks || {}) };
+                const savedV2 = localStorage.getItem(STORAGE_KEY);
+                if (savedV2) {
+                    const parsed = JSON.parse(savedV2);
+                    const defaults = getDefaultRecords();
+                    SAVINGS_PLAN.forEach(item => {
+                        if (parsed.records && parsed.records[item.id]) {
+                            defaults[item.id] = { ...defaults[item.id], ...parsed.records[item.id] };
+                        }
+                    });
+                    state.records = defaults;
                     if (parsed.viewMode) state.viewMode = parsed.viewMode;
-                } else {
-                    state.checks = getDefaultChecks();
+                    return;
                 }
+
+                // Check v1 migration
+                const savedV1 = localStorage.getItem('couple_savings_2570_mook_bay_v1');
+                if (savedV1) {
+                    const parsedV1 = JSON.parse(savedV1);
+                    const defaults = getDefaultRecords();
+                    if (parsedV1.checks) {
+                        SAVINGS_PLAN.forEach(item => {
+                            if (parsedV1.checks[item.id]) {
+                                defaults[item.id].mook = !!parsedV1.checks[item.id].mook;
+                                defaults[item.id].bay = !!parsedV1.checks[item.id].bay;
+                            }
+                        });
+                    }
+                    state.records = defaults;
+                    if (parsedV1.viewMode) state.viewMode = parsedV1.viewMode;
+                    saveState();
+                    return;
+                }
+
+                state.records = getDefaultRecords();
             } catch (e) {
                 console.warn('Could not load saved data:', e);
-                state.checks = getDefaultChecks();
+                state.records = getDefaultRecords();
             }
         }
 
-        // Save to localStorage safely
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    checks: state.checks,
+                    records: state.records,
                     viewMode: state.viewMode
                 }));
             } catch (e) {
@@ -439,12 +659,11 @@
             }
         }
 
-        // Format currency number with commas
         function formatNum(num) {
-            return num.toLocaleString('th-TH');
+            return Number(num || 0).toLocaleString('th-TH');
         }
 
-        // Show cute floating notification
+        // Floating Notification
         function showToast(icon, title, msg) {
             const container = document.getElementById('toast-container');
             document.getElementById('toast-icon').textContent = icon;
@@ -458,10 +677,10 @@
             toastTimeout = setTimeout(() => {
                 container.classList.remove('opacity-100', 'translate-y-0');
                 container.classList.add('opacity-0', '-translate-y-4');
-            }, 2800);
+            }, 3000);
         }
 
-        // Trigger Confetti Effect
+        // Confetti Celebration
         function fireConfetti(isGrandFinale = false) {
             if (typeof confetti !== 'function') return;
             if (isGrandFinale) {
@@ -472,20 +691,8 @@
                     colors: ['#FB7185', '#38BDF8', '#FBBF24', '#F472B6', '#60A5FA']
                 });
                 setTimeout(() => {
-                    confetti({
-                        particleCount: 70,
-                        angle: 60,
-                        spread: 55,
-                        origin: { x: 0 },
-                        colors: ['#FB7185', '#FBBF24']
-                    });
-                    confetti({
-                        particleCount: 70,
-                        angle: 120,
-                        spread: 55,
-                        origin: { x: 1 },
-                        colors: ['#38BDF8', '#FBBF24']
-                    });
+                    confetti({ particleCount: 70, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#FB7185', '#FBBF24'] });
+                    confetti({ particleCount: 70, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#38BDF8', '#FBBF24'] });
                 }, 250);
             } else {
                 confetti({
@@ -497,11 +704,11 @@
             }
         }
 
-        // Toggle Individual Person Check
+        // Quick Toggle Individual Minimum Savings
         function togglePerson(monthId, person) {
-            const current = state.checks[monthId][person];
-            const nextVal = !current;
-            state.checks[monthId][person] = nextVal;
+            const rec = state.records[monthId];
+            const nextVal = !rec[person];
+            rec[person] = nextVal;
 
             const monthObj = SAVINGS_PLAN.find(m => m.id === monthId);
             saveState();
@@ -509,7 +716,7 @@
             renderContent();
 
             if (nextVal) {
-                const bothDone = state.checks[monthId].mook && state.checks[monthId].bay;
+                const bothDone = rec.mook && rec.bay;
                 const allYearDone = checkAllYearCompleted();
 
                 if (allYearDone) {
@@ -519,19 +726,20 @@
                     fireConfetti(false);
                     showToast('💑', `ครบคู่แล้ว! เดือน${monthObj.month}`, `${monthObj.emoji} ${monthObj.milestone} — เก่งทั้งคู่เลย!`);
                 } else if (person === 'mook') {
-                    showToast('🌷', `น้องมุกออมแล้ว +${formatNum(monthObj.mookAmount)} ฿`, `เดือน${monthObj.month} เหลือรอพี่เบย์มาเติมนะ 🐻`);
+                    showToast('🌷', `น้องมุกออมขั้นต่ำแล้ว +${formatNum(monthObj.mookAmount)} ฿`, `เดือน${monthObj.month} เหลือรอพี่เบย์มาเติมนะ 🐻`);
                 } else {
-                    showToast('🐻', `พี่เบย์ออมแล้ว +${formatNum(monthObj.bayAmount)} ฿`, `เดือน${monthObj.month} เหลือรอน้องมุกมาเติมนะ 🌷`);
+                    showToast('🐻', `พี่เบย์ออมขั้นต่ำแล้ว +${formatNum(monthObj.bayAmount)} ฿`, `เดือน${monthObj.month} เหลือรอน้องมุกมาเติมนะ 🌷`);
                 }
             }
         }
 
-        // Toggle Both People for a Month
+        // Quick Toggle Both Minimum Savings
         function toggleBoth(monthId) {
-            const bothDone = state.checks[monthId].mook && state.checks[monthId].bay;
+            const rec = state.records[monthId];
+            const bothDone = rec.mook && rec.bay;
             const targetVal = !bothDone;
-            state.checks[monthId].mook = targetVal;
-            state.checks[monthId].bay = targetVal;
+            rec.mook = targetVal;
+            rec.bay = targetVal;
 
             const monthObj = SAVINGS_PLAN.find(m => m.id === monthId);
             saveState();
@@ -545,65 +753,279 @@
                     showToast('🏆', 'ภารกิจ 250,000 บาท สำเร็จ 100%!', 'ยินดีด้วยนะ! ครบทั้ง 12 เดือนแล้ว เย้ ๆ 🎉');
                 } else {
                     fireConfetti(false);
-                    showToast('💖', `ติ๊กครบคู่ เดือน${monthObj.month}!`, `บวกเพิ่ม ${formatNum(monthObj.mookAmount + monthObj.bayAmount)} บาทเข้ากระปุก!`);
+                    showToast('💖', `ติ๊กขั้นต่ำครบคู่ เดือน${monthObj.month}!`, `บวกเพิ่ม ${formatNum(monthObj.mookAmount + monthObj.bayAmount)} บาทเข้ากระปุก!`);
                 }
             }
         }
 
         function checkAllYearCompleted() {
-            return SAVINGS_PLAN.every(m => state.checks[m.id].mook && state.checks[m.id].bay);
+            return SAVINGS_PLAN.every(m => state.records[m.id].mook && state.records[m.id].bay);
         }
 
-        // Update Dashboard Summary Numbers & Progress Bars
+        // ==========================================
+        // Bottom Sheet Logic (Extra Savings & Notes)
+        // ==========================================
+        function openExtraSheet(monthId, person = 'mook') {
+            const rec = state.records[monthId];
+            const monthObj = SAVINGS_PLAN.find(m => m.id === monthId);
+
+            sheetDraft = {
+                monthId: monthId,
+                activePerson: person,
+                mook: rec.mook,
+                bay: rec.bay,
+                mookExtra: rec.mookExtra || 0,
+                bayExtra: rec.bayExtra || 0,
+                mookNote: rec.mookNote || '',
+                bayNote: rec.bayNote || ''
+            };
+
+            document.getElementById('sheet-month-title').textContent = `${monthObj.emoji} เดือน${monthObj.month}`;
+            renderSheetUI();
+
+            const sheet = document.getElementById('extra-sheet');
+            const backdrop = document.getElementById('extra-sheet-backdrop');
+            const panel = document.getElementById('extra-sheet-panel');
+
+            sheet.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                backdrop.classList.add('opacity-100');
+                panel.classList.remove('translate-y-full');
+                panel.classList.add('translate-y-0');
+            });
+        }
+
+        function closeExtraSheet() {
+            const sheet = document.getElementById('extra-sheet');
+            const backdrop = document.getElementById('extra-sheet-backdrop');
+            const panel = document.getElementById('extra-sheet-panel');
+
+            backdrop.classList.remove('opacity-100');
+            backdrop.classList.add('opacity-0');
+            panel.classList.remove('translate-y-0');
+            panel.classList.add('translate-y-full');
+
+            setTimeout(() => {
+                sheet.classList.add('hidden');
+            }, 300);
+        }
+
+        function switchSheetTab(person) {
+            sheetDraft.activePerson = person;
+            renderSheetUI();
+        }
+
+        function toggleSheetMinCheck() {
+            const p = sheetDraft.activePerson;
+            sheetDraft[p] = !sheetDraft[p];
+            renderSheetUI();
+        }
+
+        function addQuickExtra(amount) {
+            const p = sheetDraft.activePerson;
+            const key = p === 'mook' ? 'mookExtra' : 'bayExtra';
+            sheetDraft[key] = (Number(sheetDraft[key]) || 0) + amount;
+            document.getElementById('sheet-extra-input').value = sheetDraft[key];
+            updateSheetFormulaSummary();
+        }
+
+        function clearSheetExtra() {
+            const p = sheetDraft.activePerson;
+            const key = p === 'mook' ? 'mookExtra' : 'bayExtra';
+            sheetDraft[key] = 0;
+            document.getElementById('sheet-extra-input').value = '';
+            updateSheetFormulaSummary();
+        }
+
+        function onSheetInputChange() {
+            const p = sheetDraft.activePerson;
+            const key = p === 'mook' ? 'mookExtra' : 'bayExtra';
+            const rawVal = parseInt(document.getElementById('sheet-extra-input').value, 10);
+            sheetDraft[key] = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+            updateSheetFormulaSummary();
+        }
+
+        function onSheetNoteChange() {
+            const p = sheetDraft.activePerson;
+            const noteKey = p === 'mook' ? 'mookNote' : 'bayNote';
+            sheetDraft[noteKey] = document.getElementById('sheet-note-input').value;
+        }
+
+        function setQuickNote(text) {
+            const p = sheetDraft.activePerson;
+            const noteKey = p === 'mook' ? 'mookNote' : 'bayNote';
+            sheetDraft[noteKey] = text;
+            document.getElementById('sheet-note-input').value = text;
+        }
+
+        function renderSheetUI() {
+            const p = sheetDraft.activePerson;
+            const monthObj = SAVINGS_PLAN.find(m => m.id === sheetDraft.monthId);
+            const isMook = p === 'mook';
+
+            // Update Tabs Style
+            const tabMook = document.getElementById('sheet-tab-mook');
+            const tabBay = document.getElementById('sheet-tab-bay');
+
+            if (isMook) {
+                tabMook.className = "py-2.5 px-3 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-1.5 bg-mook-500 text-white shadow-btn-mook transition";
+                tabBay.className = "py-2.5 px-3 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-1.5 text-cocoa-700/80 hover:text-cocoa-900 transition";
+            } else {
+                tabBay.className = "py-2.5 px-3 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-1.5 bg-bay-500 text-white shadow-btn-bay transition";
+                tabMook.className = "py-2.5 px-3 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-1.5 text-cocoa-700/80 hover:text-cocoa-900 transition";
+            }
+
+            // Update Minimum Toggle Box
+            const isChecked = sheetDraft[p];
+            const minAmount = isMook ? monthObj.mookAmount : monthObj.bayAmount;
+            const minBox = document.getElementById('sheet-min-box');
+            const minCheckbox = document.getElementById('sheet-min-checkbox');
+            const minBadge = document.getElementById('sheet-min-amount-badge');
+
+            document.getElementById('sheet-min-subtext').textContent = `เป้าหมายขั้นต่ำ ${formatNum(minAmount)} บาท`;
+            minBadge.textContent = `${formatNum(minAmount)} ฿`;
+
+            if (isMook) {
+                minBox.className = `cursor-pointer rounded-2xl p-3.5 border-2 transition flex items-center justify-between ${isChecked ? 'bg-mook-100/90 border-mook-400' : 'bg-mook-50/60 border-mook-200'}`;
+                minCheckbox.className = `w-7 h-7 rounded-xl flex items-center justify-center font-bold text-base border-2 transition ${isChecked ? 'bg-mook-500 border-mook-600 text-white' : 'bg-white border-mook-300 text-transparent'}`;
+                minBadge.className = `font-cute font-bold text-base px-2.5 py-1 rounded-xl bg-white border border-mook-200 text-mook-600`;
+            } else {
+                minBox.className = `cursor-pointer rounded-2xl p-3.5 border-2 transition flex items-center justify-between ${isChecked ? 'bg-bay-100/90 border-bay-400' : 'bg-bay-50/60 border-bay-200'}`;
+                minCheckbox.className = `w-7 h-7 rounded-xl flex items-center justify-center font-bold text-base border-2 transition ${isChecked ? 'bg-bay-500 border-bay-600 text-white' : 'bg-white border-bay-300 text-transparent'}`;
+                minBadge.className = `font-cute font-bold text-base px-2.5 py-1 rounded-xl bg-white border border-bay-200 text-bay-600`;
+            }
+
+            // Update Extra Input & Note Input
+            const extraVal = isMook ? sheetDraft.mookExtra : sheetDraft.bayExtra;
+            const noteVal = isMook ? sheetDraft.mookNote : sheetDraft.bayNote;
+            document.getElementById('sheet-extra-input').value = extraVal > 0 ? extraVal : '';
+            document.getElementById('sheet-note-input').value = noteVal;
+
+            updateSheetFormulaSummary();
+        }
+
+        function updateSheetFormulaSummary() {
+            const p = sheetDraft.activePerson;
+            const monthObj = SAVINGS_PLAN.find(m => m.id === sheetDraft.monthId);
+            const isMook = p === 'mook';
+
+            const baseAmt = sheetDraft[p] ? (isMook ? monthObj.mookAmount : monthObj.bayAmount) : 0;
+            const extraAmt = Number(isMook ? sheetDraft.mookExtra : sheetDraft.bayExtra) || 0;
+            const sumAmt = baseAmt + extraAmt;
+
+            const summaryCard = document.getElementById('sheet-summary-card');
+            summaryCard.className = `rounded-2xl p-3.5 border-2 text-center ${isMook ? 'bg-mook-50 border-mook-200' : 'bg-bay-50 border-bay-200'}`;
+
+            document.getElementById('sheet-formula-text').innerHTML = `
+                ขั้นต่ำ <span class="${isMook ? 'text-mook-600' : 'text-bay-600'}">${formatNum(baseAmt)}</span> 
+                + ออมเพิ่ม <span class="text-amber-700">${formatNum(extraAmt)}</span> 
+                = <span class="text-lg underline decoration-amber-400 decoration-2">${formatNum(sumAmt)} ฿</span>
+            `;
+        }
+
+        function saveSheetChanges() {
+            const id = sheetDraft.monthId;
+            const prevRec = state.records[id];
+            const addedExtra = (sheetDraft.mookExtra > prevRec.mookExtra) || (sheetDraft.bayExtra > prevRec.bayExtra);
+
+            state.records[id] = {
+                mook: sheetDraft.mook,
+                bay: sheetDraft.bay,
+                mookExtra: Number(sheetDraft.mookExtra) || 0,
+                bayExtra: Number(sheetDraft.bayExtra) || 0,
+                mookNote: sheetDraft.mookNote.trim(),
+                bayNote: sheetDraft.bayNote.trim()
+            };
+
+            saveState();
+            updateDashboard();
+            renderContent();
+            closeExtraSheet();
+
+            const monthObj = SAVINGS_PLAN.find(m => m.id === id);
+            const totalExtraMonth = state.records[id].mookExtra + state.records[id].bayExtra;
+
+            if (checkAllYearCompleted()) {
+                fireConfetti(true);
+                showToast('🏆', 'ภารกิจสำเร็จ 100% แถมมีออมเพิ่ม!', 'สุดยอดคู่รักนักออมแห่งปี 2570 🎉');
+            } else if (addedExtra && totalExtraMonth > 0) {
+                fireConfetti(false);
+                showToast('✨', `บันทึกออมเพิ่มเดือน${monthObj.month}!`, `ยอดออมเพิ่มพิเศษเดือนนี้รวม +${formatNum(totalExtraMonth)} ฿ เยี่ยมไปเลย!`);
+            } else {
+                showToast('💾', `อัปเดตข้อมูลเดือน${monthObj.month}แล้ว`, 'บันทึกยอดออมและโน้ตเรียบร้อยค่ะ');
+            }
+        }
+
+        // ==========================================
+        // Update Dashboard Summary Numbers & Bars
+        // ==========================================
         function updateDashboard() {
-            let mookTotal = 0;
-            let bayTotal = 0;
+            let mookBaseTotal = 0;
+            let bayBaseTotal = 0;
+            let mookExtraTotal = 0;
+            let bayExtraTotal = 0;
             let mookMonths = 0;
             let bayMonths = 0;
             let bothMonths = 0;
 
             SAVINGS_PLAN.forEach(item => {
-                const c = state.checks[item.id];
-                if (c.mook) {
-                    mookTotal += item.mookAmount;
+                const r = state.records[item.id];
+                if (r.mook) {
+                    mookBaseTotal += item.mookAmount;
                     mookMonths++;
                 }
-                if (c.bay) {
-                    bayTotal += item.bayAmount;
+                if (r.bay) {
+                    bayBaseTotal += item.bayAmount;
                     bayMonths++;
                 }
-                if (c.mook && c.bay) {
+                if (r.mook && r.bay) {
                     bothMonths++;
                 }
+                mookExtraTotal += Number(r.mookExtra || 0);
+                bayExtraTotal += Number(r.bayExtra || 0);
             });
 
-            const grandTotal = mookTotal + bayTotal;
-            const grandPercent = Math.min(100, Math.round((grandTotal / 250000) * 1000) / 10);
-            const mookPercent = Math.min(100, Math.round((mookTotal / 100000) * 1000) / 10);
-            const bayPercent = Math.min(100, Math.round((bayTotal / 150000) * 1000) / 10);
-            const remaining = Math.max(0, 250000 - grandTotal);
+            const mookGrand = mookBaseTotal + mookExtraTotal;
+            const bayGrand = bayBaseTotal + bayExtraTotal;
+            const baseGrand = mookBaseTotal + bayBaseTotal;
+            const extraGrand = mookExtraTotal + bayExtraTotal;
+            const totalGrand = baseGrand + extraGrand;
+
+            // Percentages (Allow > 100% display in badge, cap bar width at 100%)
+            const grandPercent = Math.round((totalGrand / 250000) * 1000) / 10;
+            const mookPercent = Math.round((mookGrand / 100000) * 1000) / 10;
+            const bayPercent = Math.round((bayGrand / 150000) * 1000) / 10;
+
+            const remainingBase = Math.max(0, 250000 - totalGrand);
 
             // Grand Total DOM
-            document.getElementById('total-saved').textContent = formatNum(grandTotal);
-            document.getElementById('total-percent-badge').textContent = `${grandPercent}%`;
-            document.getElementById('total-progress-bar').style.width = `${grandPercent}%`;
+            document.getElementById('total-saved').textContent = formatNum(totalGrand);
+            document.getElementById('total-base-saved').textContent = formatNum(baseGrand);
+            document.getElementById('total-extra-badge').textContent = `✨ ออมเพิ่มพิเศษสะสม: +${formatNum(extraGrand)} ฿`;
+            document.getElementById('total-percent-badge').textContent = `${grandPercent > 100 ? '👑 ' : ''}${grandPercent}%`;
+            document.getElementById('total-progress-bar').style.width = `${Math.min(100, grandPercent)}%`;
             document.getElementById('months-completed-text').textContent = `สำเร็จครบคู่ ${bothMonths} / 12 เดือน`;
-            document.getElementById('remaining-total-text').textContent = remaining === 0 ? '🎉 ครบเป้าหมายแล้ว!' : `เหลืออีก ${formatNum(remaining)} ฿`;
+            document.getElementById('remaining-total-text').textContent = remainingBase === 0 
+                ? (totalGrand > 250000 ? `🎉 ทะลุเป้าแล้ว +${formatNum(totalGrand - 250000)} ฿!` : '🎉 ครบเป้าหมาย 250,000 ฿ แล้ว!') 
+                : `เหลืออีก ${formatNum(remainingBase)} ฿`;
 
             // Mook DOM
-            document.getElementById('mook-saved').textContent = formatNum(mookTotal);
-            document.getElementById('mook-percent').textContent = `${mookPercent}%`;
+            document.getElementById('mook-saved').textContent = formatNum(mookGrand);
+            document.getElementById('mook-percent').textContent = `${mookPercent > 100 ? '👑 ' : ''}${mookPercent}%`;
             document.getElementById('mook-count').textContent = `${mookMonths}/12 ด.`;
-            document.getElementById('mook-progress-bar').style.width = `${mookPercent}%`;
+            document.getElementById('mook-extra-pill').textContent = `✨ ออมเพิ่ม +${formatNum(mookExtraTotal)} ฿`;
+            document.getElementById('mook-progress-bar').style.width = `${Math.min(100, mookPercent)}%`;
 
             // Bay DOM
-            document.getElementById('bay-saved').textContent = formatNum(bayTotal);
-            document.getElementById('bay-percent').textContent = `${bayPercent}%`;
+            document.getElementById('bay-saved').textContent = formatNum(bayGrand);
+            document.getElementById('bay-percent').textContent = `${bayPercent > 100 ? '👑 ' : ''}${bayPercent}%`;
             document.getElementById('bay-count').textContent = `${bayMonths}/12 ด.`;
-            document.getElementById('bay-progress-bar').style.width = `${bayPercent}%`;
+            document.getElementById('bay-extra-pill').textContent = `✨ ออมเพิ่ม +${formatNum(bayExtraTotal)} ฿`;
+            document.getElementById('bay-progress-bar').style.width = `${Math.min(100, bayPercent)}%`;
         }
 
-        // Switch between Card View and Table View
+        // View Mode & Filter Controls
         function setViewMode(mode) {
             state.viewMode = mode;
             saveState();
@@ -622,7 +1044,6 @@
             renderContent();
         }
 
-        // Set Filter ('all', 'pending', 'completed')
         function setFilter(filterType) {
             state.filter = filterType;
 
@@ -638,18 +1059,18 @@
             renderContent();
         }
 
-        // Filter Data Helper
         function getFilteredMonths() {
             return SAVINGS_PLAN.filter(item => {
-                const c = state.checks[item.id];
-                const isBothDone = c.mook && c.bay;
+                const r = state.records[item.id];
+                const isBothDone = r.mook && r.bay;
+                const hasExtra = (r.mookExtra > 0) || (r.bayExtra > 0);
                 if (state.filter === 'completed') return isBothDone;
                 if (state.filter === 'pending') return !isBothDone;
+                if (state.filter === 'extra') return hasExtra;
                 return true;
             });
         }
 
-        // Main Render Function
         function renderContent() {
             const container = document.getElementById('content-container');
             const emptyState = document.getElementById('empty-state');
@@ -659,8 +1080,11 @@
                 container.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 if (state.filter === 'pending') {
-                    document.getElementById('empty-state-title').textContent = 'เย้! ออมครบทุกเดือนแล้ว 🎉';
+                    document.getElementById('empty-state-title').textContent = 'เย้! ออมขั้นต่ำครบทุกเดือนแล้ว 🎉';
                     document.getElementById('empty-state-desc').textContent = 'ไม่มีรายการค้างออมเหลืออยู่เลย เก่งมากทั้งคู่!';
+                } else if (state.filter === 'extra') {
+                    document.getElementById('empty-state-title').textContent = 'ยังไม่มีเดือนที่บันทึกออมเพิ่มพิเศษ ✨';
+                    document.getElementById('empty-state-desc').textContent = 'กดปุ่ม "+ ออมเพิ่ม" ในการ์ดเดือนไหนก็ได้เพื่อเริ่มสะสมโบนัสพิเศษ!';
                 } else {
                     document.getElementById('empty-state-title').textContent = 'ยังไม่มีเดือนที่ออมครบคู่เลย';
                     document.getElementById('empty-state-desc').textContent = 'มาเริ่มติ๊กออมเงินเดือนแรกกันเถอะ!';
@@ -677,11 +1101,23 @@
             }
         }
 
-        // Render Mobile-Friendly Thumb-Tap Cards
+        // Escape HTML safely for user notes
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+        }
+
+        // Render Mobile-Friendly Thumb-Tap Cards with Extra Savings Support
         function renderCardView(container, items) {
             container.innerHTML = items.map(item => {
-                const c = state.checks[item.id];
-                const isBothDone = c.mook && c.bay;
+                const r = state.records[item.id];
+                const isBothDone = r.mook && r.bay;
+                const mookExtra = Number(r.mookExtra || 0);
+                const bayExtra = Number(r.bayExtra || 0);
+                const monthActualSaved = (r.mook ? item.mookAmount : 0) + mookExtra + (r.bay ? item.bayAmount : 0) + bayExtra;
+
                 const cardBorder = isBothDone 
                     ? 'border-emerald-300 bg-gradient-to-b from-emerald-50/60 to-cream-50' 
                     : 'border-cream-300 bg-cream-50';
@@ -691,14 +1127,14 @@
                     <!-- Card Header: Month + Milestone + Quick Both Check -->
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-cream-200 text-cocoa-800 font-cute font-bold text-xs">
                                     ${item.id}
                                 </span>
                                 <h3 class="font-cute font-bold text-base sm:text-lg text-cocoa-800">
                                     ${item.month}
                                 </h3>
-                                ${isBothDone ? '<span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">ครบคู่ ✓</span>' : ''}
+                                ${isBothDone ? '<span class="text-[11px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">ครบคู่ ✓</span>' : ''}
                             </div>
                             <p class="text-xs text-cocoa-700/80 mt-0.5 flex items-center gap-1">
                                 <span>${item.emoji}</span>
@@ -706,7 +1142,7 @@
                             </p>
                         </div>
 
-                        <!-- Quick Check Both Button -->
+                        <!-- Quick Check Both Minimum Button -->
                         <button onclick="toggleBoth(${item.id})" 
                             class="check-pop px-2.5 py-1.5 rounded-xl text-[11px] font-cute font-bold border transition flex items-center gap-1 shrink-0
                             ${isBothDone 
@@ -716,95 +1152,147 @@
                         </button>
                     </div>
 
-                    <!-- Two Side-by-Side Interactive Action Buttons -->
+                    <!-- Two Side-by-Side Columns (Mook & Bay) -->
                     <div class="grid grid-cols-2 gap-2.5 mb-3">
                         
-                        <!-- Mook Tap Box -->
-                        <button onclick="togglePerson(${item.id}, 'mook')" 
-                            class="check-pop text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden
-                            ${c.mook 
-                                ? 'bg-mook-500 border-mook-600 text-white shadow-btn-mook' 
-                                : 'bg-mook-50 hover:bg-mook-100/80 border-mook-200 text-cocoa-800'}">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="font-cute font-bold text-xs ${c.mook ? 'text-white' : 'text-mook-600'}">
-                                    🌷 น้องมุก
-                                </span>
-                                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold border
-                                    ${c.mook 
-                                        ? 'bg-white text-mook-600 border-white' 
-                                        : 'bg-white text-transparent border-mook-300'}">
-                                    ✓
-                                </span>
-                            </div>
-                            <p class="font-cute font-bold text-lg leading-tight ${c.mook ? 'text-white' : 'text-cocoa-900'}">
-                                ${formatNum(item.mookAmount)} <span class="text-xs font-normal">฿</span>
-                            </p>
-                            <p class="text-[10px] mt-1 ${c.mook ? 'text-mook-100' : 'text-cocoa-700/70'}">
-                                สะสมตามแผน: ${formatNum(item.mookCum)} ฿
-                            </p>
-                        </button>
+                        <!-- Mook Column -->
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="togglePerson(${item.id}, 'mook')" 
+                                class="check-pop text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden
+                                ${r.mook 
+                                    ? 'bg-mook-500 border-mook-600 text-white shadow-btn-mook' 
+                                    : 'bg-mook-50 hover:bg-mook-100/80 border-mook-200 text-cocoa-800'}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-cute font-bold text-xs ${r.mook ? 'text-white' : 'text-mook-600'}">
+                                        🌷 น้องมุก
+                                    </span>
+                                    <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold border
+                                        ${r.mook 
+                                            ? 'bg-white text-mook-600 border-white' 
+                                            : 'bg-white text-transparent border-mook-300'}">
+                                        ✓
+                                    </span>
+                                </div>
+                                <p class="font-cute font-bold text-lg leading-tight ${r.mook ? 'text-white' : 'text-cocoa-900'}">
+                                    ${formatNum(item.mookAmount)} <span class="text-xs font-normal">฿</span>
+                                </p>
+                                <p class="text-[10px] mt-1 ${r.mook ? 'text-mook-100' : 'text-cocoa-700/70'}">
+                                    ขั้นต่ำตามแผน
+                                </p>
+                            </button>
 
-                        <!-- Bay Tap Box -->
-                        <button onclick="togglePerson(${item.id}, 'bay')" 
-                            class="check-pop text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden
-                            ${c.bay 
-                                ? 'bg-bay-500 border-bay-600 text-white shadow-btn-bay' 
-                                : 'bg-bay-50 hover:bg-bay-100/80 border-bay-200 text-cocoa-800'}">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="font-cute font-bold text-xs ${c.bay ? 'text-white' : 'text-bay-600'}">
-                                    🐻 พี่เบย์
+                            <!-- Mook Extra Savings Button / Pill -->
+                            <button onclick="openExtraSheet(${item.id}, 'mook')"
+                                class="check-pop w-full py-2 px-2.5 rounded-xl border text-left transition flex items-center justify-between
+                                ${mookExtra > 0 
+                                    ? 'bg-amber-100/90 border-amber-300 text-amber-900 shadow-xs' 
+                                    : 'bg-white hover:bg-amber-50/70 border-dashed border-mook-300 text-mook-600'}">
+                                <span class="font-cute font-bold text-[11px] truncate">
+                                    ${mookExtra > 0 ? `✨ +${formatNum(mookExtra)} ฿` : '+ ออมเพิ่ม'}
                                 </span>
-                                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold border
-                                    ${c.bay 
-                                        ? 'bg-white text-bay-600 border-white' 
-                                        : 'bg-white text-transparent border-bay-300'}">
-                                    ✓
+                                <span class="text-[10px] opacity-75 shrink-0">✎</span>
+                            </button>
+                            ${r.mookNote ? `<p class="text-[10px] text-mook-600 bg-mook-50/80 px-2 py-1 rounded-lg border border-mook-100 truncate">📝 ${escapeHtml(r.mookNote)}</p>` : ''}
+                        </div>
+
+                        <!-- Bay Column -->
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="togglePerson(${item.id}, 'bay')" 
+                                class="check-pop text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden
+                                ${r.bay 
+                                    ? 'bg-bay-500 border-bay-600 text-white shadow-btn-bay' 
+                                    : 'bg-bay-50 hover:bg-bay-100/80 border-bay-200 text-cocoa-800'}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-cute font-bold text-xs ${r.bay ? 'text-white' : 'text-bay-600'}">
+                                        🐻 พี่เบย์
+                                    </span>
+                                    <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold border
+                                        ${r.bay 
+                                            ? 'bg-white text-bay-600 border-white' 
+                                            : 'bg-white text-transparent border-bay-300'}">
+                                        ✓
+                                    </span>
+                                </div>
+                                <p class="font-cute font-bold text-lg leading-tight ${r.bay ? 'text-white' : 'text-cocoa-900'}">
+                                    ${formatNum(item.bayAmount)} <span class="text-xs font-normal">฿</span>
+                                </p>
+                                <p class="text-[10px] mt-1 ${r.bay ? 'text-bay-100' : 'text-cocoa-700/70'}">
+                                    ขั้นต่ำตามแผน
+                                </p>
+                            </button>
+
+                            <!-- Bay Extra Savings Button / Pill -->
+                            <button onclick="openExtraSheet(${item.id}, 'bay')"
+                                class="check-pop w-full py-2 px-2.5 rounded-xl border text-left transition flex items-center justify-between
+                                ${bayExtra > 0 
+                                    ? 'bg-amber-100/90 border-amber-300 text-amber-900 shadow-xs' 
+                                    : 'bg-white hover:bg-amber-50/70 border-dashed border-bay-300 text-bay-600'}">
+                                <span class="font-cute font-bold text-[11px] truncate">
+                                    ${bayExtra > 0 ? `✨ +${formatNum(bayExtra)} ฿` : '+ ออมเพิ่ม'}
                                 </span>
-                            </div>
-                            <p class="font-cute font-bold text-lg leading-tight ${c.bay ? 'text-white' : 'text-cocoa-900'}">
-                                ${formatNum(item.bayAmount)} <span class="text-xs font-normal">฿</span>
-                            </p>
-                            <p class="text-[10px] mt-1 ${c.bay ? 'text-bay-100' : 'text-cocoa-700/70'}">
-                                สะสมตามแผน: ${formatNum(item.bayCum)} ฿
-                            </p>
-                        </button>
+                                <span class="text-[10px] opacity-75 shrink-0">✎</span>
+                            </button>
+                            ${r.bayNote ? `<p class="text-[10px] text-bay-600 bg-bay-50/80 px-2 py-1 rounded-lg border border-bay-100 truncate">📝 ${escapeHtml(r.bayNote)}</p>` : ''}
+                        </div>
 
                     </div>
 
-                    <!-- Card Footer: Cumulative Plan Target -->
-                    <div class="bg-cream-100/90 rounded-xl px-3 py-1.5 border border-cream-200 flex items-center justify-between text-xs">
-                        <span class="text-cocoa-700/80">ยอดรวม 2 ฝั่งตามแผนสิ้นเดือนนี้</span>
-                        <span class="font-cute font-bold text-amber-800">${formatNum(item.totalCum)} ฿</span>
+                    <!-- Card Footer: Actual Saved This Month vs Plan -->
+                    <div class="bg-cream-100/90 rounded-xl px-3 py-2 border border-cream-200 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-cocoa-700/80 block text-[10px]">ออมได้จริงเดือนนี้</span>
+                            <span class="font-cute font-bold text-sm text-cocoa-900">${formatNum(monthActualSaved)} ฿</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-cocoa-700/70 block text-[10px]">ยอดสะสมตามแผน</span>
+                            <span class="font-cute font-bold text-amber-800">${formatNum(item.totalCum)} ฿</span>
+                        </div>
                     </div>
                 </article>
                 `;
             }).join('');
         }
 
-        // Render Compact Planner Table View
+        // Render Compact Planner Table View (With Extra Savings & Tap-to-Edit)
         function renderTableView(container, items) {
+            let runningActualCum = 0;
+            // Pre-calculate cumulative actual savings across all 12 months in order
+            const actualCumMap = {};
+            SAVINGS_PLAN.forEach(m => {
+                const r = state.records[m.id];
+                const monthTotal = (r.mook ? m.mookAmount : 0) + Number(r.mookExtra || 0) + (r.bay ? m.bayAmount : 0) + Number(r.bayExtra || 0);
+                runningActualCum += monthTotal;
+                actualCumMap[m.id] = runningActualCum;
+            });
+
             const rowsHtml = items.map(item => {
-                const c = state.checks[item.id];
-                const isBothDone = c.mook && c.bay;
+                const r = state.records[item.id];
+                const isBothDone = r.mook && r.bay;
+                const mookExtra = Number(r.mookExtra || 0);
+                const bayExtra = Number(r.bayExtra || 0);
+
                 return `
                 <tr class="border-b border-cream-200 last:border-b-0 ${isBothDone ? 'bg-emerald-50/50' : 'bg-white/70'}">
-                    <!-- Month Column -->
-                    <td class="py-2.5 px-2.5 align-middle">
+                    <!-- Month Column (Tap to open sheet) -->
+                    <td onclick="openExtraSheet(${item.id}, 'mook')" class="py-2.5 px-2.5 align-middle cursor-pointer">
                         <div class="font-cute font-bold text-xs text-cocoa-800 whitespace-nowrap">${item.id}. ${item.shortMonth}</div>
                         <div class="text-[10px] text-cocoa-700/75 leading-tight mt-0.5">${item.emoji} ${item.milestone}</div>
+                        <span class="inline-block mt-1 text-[9px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                            ✎ ออมเพิ่ม
+                        </span>
                     </td>
 
                     <!-- Mook Column -->
                     <td class="py-2.5 px-1.5 text-center align-middle bg-mook-50/60">
                         <button onclick="togglePerson(${item.id}, 'mook')" 
-                            class="check-pop w-full py-1.5 px-1.5 rounded-xl border transition flex flex-col items-center justify-center
-                            ${c.mook 
+                            class="check-pop w-full py-1.5 px-1 rounded-xl border transition flex flex-col items-center justify-center
+                            ${r.mook 
                                 ? 'bg-mook-500 border-mook-600 text-white shadow-xs' 
                                 : 'bg-white border-mook-200 text-cocoa-800 hover:bg-mook-50'}">
                             <span class="font-cute font-bold text-xs leading-none">${formatNum(item.mookAmount)}</span>
-                            <span class="text-[9px] mt-0.5 ${c.mook ? 'text-mook-100' : 'text-cocoa-700/60'}">(${formatNum(item.mookCum)})</span>
-                            <span class="mt-1 text-[10px] font-bold px-1.5 rounded-md ${c.mook ? 'bg-white text-mook-600' : 'bg-mook-100 text-mook-600'}">
-                                ${c.mook ? '✓ ออมแล้ว' : 'ติ๊ก'}
+                            ${mookExtra > 0 ? `<span class="mt-0.5 text-[9px] font-cute font-bold px-1 rounded bg-amber-300 text-cocoa-900">+${formatNum(mookExtra)}</span>` : ''}
+                            <span class="mt-1 text-[9px] font-bold px-1.5 rounded-md ${r.mook ? 'bg-white text-mook-600' : 'bg-mook-100 text-mook-600'}">
+                                ${r.mook ? '✓ ออมแล้ว' : 'ติ๊ก'}
                             </span>
                         </button>
                     </td>
@@ -812,27 +1300,23 @@
                     <!-- Bay Column -->
                     <td class="py-2.5 px-1.5 text-center align-middle bg-bay-50/60">
                         <button onclick="togglePerson(${item.id}, 'bay')" 
-                            class="check-pop w-full py-1.5 px-1.5 rounded-xl border transition flex flex-col items-center justify-center
-                            ${c.bay 
+                            class="check-pop w-full py-1.5 px-1 rounded-xl border transition flex flex-col items-center justify-center
+                            ${r.bay 
                                 ? 'bg-bay-500 border-bay-600 text-white shadow-xs' 
                                 : 'bg-white border-bay-200 text-cocoa-800 hover:bg-bay-50'}">
                             <span class="font-cute font-bold text-xs leading-none">${formatNum(item.bayAmount)}</span>
-                            <span class="text-[9px] mt-0.5 ${c.bay ? 'text-bay-100' : 'text-cocoa-700/60'}">(${formatNum(item.bayCum)})</span>
-                            <span class="mt-1 text-[10px] font-bold px-1.5 rounded-md ${c.bay ? 'bg-white text-bay-600' : 'bg-bay-100 text-bay-600'}">
-                                ${c.bay ? '✓ ออมแล้ว' : 'ติ๊ก'}
+                            ${bayExtra > 0 ? `<span class="mt-0.5 text-[9px] font-cute font-bold px-1 rounded bg-amber-300 text-cocoa-900">+${formatNum(bayExtra)}</span>` : ''}
+                            <span class="mt-1 text-[9px] font-bold px-1.5 rounded-md ${r.bay ? 'bg-white text-bay-600' : 'bg-bay-100 text-bay-600'}">
+                                ${r.bay ? '✓ ออมแล้ว' : 'ติ๊ก'}
                             </span>
                         </button>
                     </td>
 
                     <!-- Combined Total Column -->
                     <td class="py-2.5 px-2 text-right align-middle">
-                        <span class="font-cute font-bold text-xs text-amber-800 block whitespace-nowrap">${formatNum(item.totalCum)} ฿</span>
-                        <button onclick="toggleBoth(${item.id})" class="mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-lg border transition
-                            ${isBothDone 
-                                ? 'bg-emerald-500 text-white border-emerald-600' 
-                                : 'bg-cream-200 text-cocoa-800 border-cream-300'}">
-                            ${isBothDone ? 'ครบคู่' : 'ติ๊กคู่'}
-                        </button>
+                        <span class="text-[9px] text-cocoa-700/70 block">สะสมจริง</span>
+                        <span class="font-cute font-bold text-xs text-cocoa-900 block whitespace-nowrap">${formatNum(actualCumMap[item.id])} ฿</span>
+                        <span class="text-[9px] text-amber-700 block whitespace-nowrap">แผน ${formatNum(item.totalCum)}</span>
                     </td>
                 </tr>
                 `;
@@ -845,9 +1329,9 @@
                         <thead>
                             <tr class="bg-cream-200/80 border-b-2 border-cream-300 font-cute text-xs text-cocoa-800">
                                 <th class="py-2.5 px-2.5">เดือน (70)</th>
-                                <th class="py-2.5 px-1.5 text-center bg-mook-100/80 text-mook-700">🌷 น้องมุก<br><span class="text-[9px] font-normal">(สะสม)</span></th>
-                                <th class="py-2.5 px-1.5 text-center bg-bay-100/80 text-bay-700">🐻 พี่เบย์<br><span class="text-[9px] font-normal">(สะสม)</span></th>
-                                <th class="py-2.5 px-2 text-right text-amber-800">รวมสะสม</th>
+                                <th class="py-2.5 px-1.5 text-center bg-mook-100/80 text-mook-700">🌷 น้องมุก</th>
+                                <th class="py-2.5 px-1.5 text-center bg-bay-100/80 text-bay-700">🐻 พี่เบย์</th>
+                                <th class="py-2.5 px-2 text-right text-amber-800">ยอดรวม</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -883,7 +1367,7 @@
         }
 
         function confirmResetData() {
-            state.checks = getDefaultChecks();
+            state.records = getDefaultRecords();
             saveState();
             updateDashboard();
             renderContent();

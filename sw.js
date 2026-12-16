@@ -1,4 +1,4 @@
-const CACHE = 'aomkoo-2570-v1';
+const CACHE = 'aomkoo-2570-v2';
 const ASSETS = [
   './',
   './index.html',
