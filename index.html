@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ตารางออมเงิน 1 ปี • ภารกิจคู่รักปี 2570</title>
+    <meta name="description" content="ตารางออมเงินน้องมุกและพี่เบย์ เป้าหมายรวม 250,000 บาท ปี 2570">
+    <meta name="theme-color" content="#FFF8EB">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ออมคู่ 2570">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Mali & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'mali': ['"Mali"', 'cursive'],
+                        'prompt': ['"Prompt"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FFFDF9',
+                            100: '#FFF8EB',
+                            200: '#FDEFD4',
+                            300: '#F8DFB4',
+                        },
+                        mook: {
+                            50: '#FFF1F5',
+                            100: '#FFE4EC',
+                            200: '#FECDD9',
+                            400: '#FB7185',
+                            500: '#F43F5E',
+                            600: '#E11D48',
+                        },
+                        bay: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        },
+                        cocoa: {
+                            700: '#5C4033',
+                            800: '#4A3228',
+                            900: '#38241C',
+                        }
+                    },
+                    boxShadow: {
+                        'planner': '0 4px 0px rgba(92, 64, 51, 0.12), 0 8px 20px rgba(92, 64, 51, 0.06)',
+                        'btn-mook': '0 3px 0px #E11D48',
+                        'btn-bay': '0 3px 0px #0284C7',
+                        'btn-soft': '0 3px 0px rgba(92, 64, 51, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #FFF8EB;
+            background-image: radial-gradient(#E8D5B7 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            color: #4A3228;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-cute {
+            font-family: 'Mali', cursive;
+        }
+        /* Washi Tape Effect */
+        .washi-tape {
+            position: relative;
+        }
+        .washi-tape::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 84px;
+            height: 20px;
+            background-color: rgba(254, 205, 217, 0.75);
+            border-left: 2px dashed rgba(255,255,255,0.6);
+            border-right: 2px dashed rgba(255,255,255,0.6);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            z-index: 10;
+            border-radius: 2px;
+        }
+        .washi-tape-blue::before {
+            background-color: rgba(186, 230, 253, 0.8);
+            transform: translateX(-50%) rotate(2deg);
+        }
+        .washi-tape-gold::before {
+            background-color: rgba(253, 230, 138, 0.85);
+            transform: translateX(-50%) rotate(-1deg);
+            width: 110px;
+        }
+        /* Custom Checkbox Animation */
+        .check-pop {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+        .check-pop:active {
+            transform: scale(0.92);
+        }
+        /* Hide scrollbar for clean table horizontal scroll if needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-mook-200 selection:text-cocoa-900">
+
+    <!-- Toast Notification (Floating Encouragement) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+        <div id="toast-box" class="bg-white/95 backdrop-blur-md border-2 border-amber-300 rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3">
+            <span id="toast-icon" class="text-2xl animate-bounce">🎉</span>
+            <div class="flex-1">
+                <p id="toast-title" class="font-cute font-bold text-sm text-cocoa-800">เก่งมากเลย!</p>
+                <p id="toast-msg" class="text-xs text-cocoa-700">บันทึกยอดออมเรียบร้อยแล้ว</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (For Reset) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-cocoa-900/50 backdrop-blur-xs p-4">
+        <div class="bg-cream-50 border-2 border-cream-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl transform transition-all scale-95 opacity-0" id="reset-modal-card">
+            <div class="w-14 h-14 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
+                🥺
+            </div>
+            <h3 class="font-cute font-bold text-xl text-center text-cocoa-800 mb-2">เริ่มนับหนึ่งใหม่เหรอคะ?</h3>
+            <p class="text-sm text-center text-cocoa-700/80 mb-6 leading-relaxed">
+                ข้อมูลการติ๊กออมเงินทั้งหมดของ <span class="font-semibold text-mook-600">น้องมุก</span> และ <span class="font-semibold text-bay-600">พี่เบย์</span> จะถูกล้างกลับเป็น 0 บาทนะ แน่ใจไหมเอ่ย?
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeResetModal()" class="py-3 px-4 rounded-2xl bg-cream-200 hover:bg-cream-300 text-cocoa-800 font-semibold text-sm transition active:scale-95">
+                    ยกเลิกก่อน
+                </button>
+                <button onclick="confirmResetData()" class="py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-btn-mook transition active:scale-95">
+                    ยืนยันรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Mobile Container -->
+    <div class="max-w-lg mx-auto px-3.5 pt-5">
+        
+        <!-- Header Banner (Planner Style) -->
+        <header class="relative bg-cream-50 border-2 border-cream-300 rounded-3xl p-4 pt-5 mb-5 shadow-planner washi-tape-gold text-center">
+            <!-- Cute Bunting Flags SVG -->
+            <div class="flex justify-center items-center gap-1.5 mb-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-mook-400"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-bay-400"></span>
+                <span class="text-xs font-cute font-bold tracking-wide text-amber-700 bg-amber-100 px-3 py-0.5 rounded-full border border-amber-200">
+                    ✨ PLANNER 2570 ✨
+                </span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-bay-400"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-mook-400"></span>
+            </div>
+
+            <h1 class="font-cute font-bold text-xl sm:text-2xl text-cocoa-800 leading-snug">
+                ตารางออมเงิน 1 ปี • ภารกิจคู่รักปี 2570
+            </h1>
+            <p class="text-xs sm:text-sm text-cocoa-700/85 mt-1 font-medium">
+                ระยะเวลา: มกราคม – ธันวาคม 2570 | เป้าหมายรวม <span class="text-amber-700 font-bold underline decoration-amber-300 decoration-2">250,000 บาท</span> 💖
+            </p>
+        </header>
+
+        <!-- Real-Time Dashboard Section -->
+        <section aria-label="สรุปยอดออมเงิน" class="space-y-3.5 mb-5">
+            
+            <!-- Combined Total Goal Card -->
+            <div class="bg-gradient-to-br from-cream-50 via-white to-amber-50/70 border-2 border-amber-200 rounded-3xl p-4 shadow-planner relative overflow-hidden">
+                <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl animate-float">🐷</span>
+                        <div>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-lg">ยอดออมรวม 2 ฝั่ง</span>
+                            <h2 class="font-cute font-bold text-base text-cocoa-800 mt-0.5">กระปุกรวมของเราสองคน</h2>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="total-percent-badge" class="inline-block font-cute font-bold text-lg text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-2xl">
+                            0%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Big Total Amount Display -->
+                <div class="flex items-baseline justify-between my-2 bg-cream-100/70 rounded-2xl px-3.5 py-2.5 border border-cream-200">
+                    <div>
+                        <p class="text-[11px] text-cocoa-700/70">ออมได้แล้วตอนนี้</p>
+                        <p class="font-cute font-bold text-2xl sm:text-3xl text-cocoa-900">
+                            <span id="total-saved">0</span> <span class="text-sm font-normal text-cocoa-700">บาท</span>
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] text-cocoa-700/70">เป้าหมายสิ้นปี</p>
+                        <p class="font-cute font-bold text-base text-amber-700">250,000 ฿</p>
+                    </div>
+                </div>
+
+                <!-- Combined Progress Bar -->
+                <div class="w-full h-4 bg-cream-200 rounded-full p-0.5 border border-cream-300 overflow-hidden">
+                    <div id="total-progress-bar" class="h-full rounded-full bg-gradient-to-r from-mook-400 via-amber-400 to-bay-400 transition-all duration-500 ease-out flex items-center justify-end pr-1.5" style="width: 0%">
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mt-1.5 text-[11px] text-cocoa-700/80">
+                    <span id="months-completed-text">สำเร็จครบคู่ 0 / 12 เดือน</span>
+                    <span id="remaining-total-text">เหลืออีก 250,000 ฿</span>
+                </div>
+            </div>
+
+            <!-- Two Individual Cards Side-by-Side -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                
+                <!-- Nong Mook Card (Pink Tulip Theme) -->
+                <div class="bg-mook-50 border-2 border-mook-200 rounded-3xl p-3.5 pt-4 shadow-planner washi-tape flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-cute font-bold text-base text-mook-600 flex items-center gap-1">
+                                🌷 น้องมุก
+                            </span>
+                            <span id="mook-percent" class="text-[11px] font-bold text-mook-600 bg-white px-2 py-0.5 rounded-full border border-mook-200">
+                                0%
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-cocoa-700/75 leading-tight mb-2">
+                            เป้า <strong class="text-mook-600">100,000 ฿</strong><br>
+                            <span class="text-[10px]">(8,300 - 8,700/ด.)</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-white/85 rounded-2xl p-2.5 border border-mook-200/80">
+                        <div class="flex items-baseline justify-between mb-1">
+                            <span class="text-[10px] text-cocoa-700/70">สะสม</span>
+                            <span id="mook-count" class="text-[10px] font-semibold text-mook-500">0/12 ด.</span>
+                        </div>
+                        <p class="font-cute font-bold text-lg text-mook-600 leading-none mb-2">
+                            <span id="mook-saved">0</span> <span class="text-xs font-normal">฿</span>
+                        </p>
+                        <!-- Mook Progress Bar -->
+                        <div class="w-full h-2.5 bg-mook-100 rounded-full overflow-hidden">
+                            <div id="mook-progress-bar" class="h-full bg-mook-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P'Bay Card (Blue Bear Theme) -->
+                <div class="bg-bay-50 border-2 border-bay-200 rounded-3xl p-3.5 pt-4 shadow-planner washi-tape washi-tape-blue flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-cute font-bold text-base text-bay-600 flex items-center gap-1">
+                                🐻 พี่เบย์
+                            </span>
+                            <span id="bay-percent" class="text-[11px] font-bold text-bay-600 bg-white px-2 py-0.5 rounded-full border border-bay-200">
+                                0%
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-cocoa-700/75 leading-tight mb-2">
+                            เป้า <strong class="text-bay-600">150,000 ฿</strong><br>
+                            <span class="text-[10px]">(12,500/ด. สม่ำเสมอ)</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-white/85 rounded-2xl p-2.5 border border-bay-200/80">
+                        <div class="flex items-baseline justify-between mb-1">
+                            <span class="text-[10px] text-cocoa-700/70">สะสม</span>
+                            <span id="bay-count" class="text-[10px] font-semibold text-bay-500">0/12 ด.</span>
+                        </div>
+                        <p class="font-cute font-bold text-lg text-bay-600 leading-none mb-2">
+                            <span id="bay-saved">0</span> <span class="text-xs font-normal">฿</span>
+                        </p>
+                        <!-- Bay Progress Bar -->
+                        <div class="w-full h-2.5 bg-bay-100 rounded-full overflow-hidden">
+                            <div id="bay-progress-bar" class="h-full bg-bay-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Controls: View Switcher & Filters -->
+        <section aria-label="ตัวเลือกการแสดงผล" class="bg-cream-50/95 backdrop-blur-xs border-2 border-cream-300 rounded-3xl p-3 mb-4 shadow-sm sticky top-2 z-30">
+            <!-- View Toggle (Card vs Table) -->
+            <div class="grid grid-cols-2 gap-1.5 bg-cream-200/80 p-1 rounded-2xl mb-2.5">
+                <button id="btn-view-card" onclick="setViewMode('card')" class="py-2 px-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white text-cocoa-800 shadow-xs transition">
+                    <span>🗂️</span> แบบการ์ดเช็กอิน
+                </button>
+                <button id="btn-view-table" onclick="setViewMode('table')" class="py-2 px-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 text-cocoa-700/75 hover:text-cocoa-800 transition">
+                    <span>📊</span> แบบตารางรวม
+                </button>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cocoa-800 text-white transition whitespace-nowrap">
+                        ทั้งหมด (12)
+                    </button>
+                    <button onclick="setFilter('pending')" id="filter-pending" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream-200 text-cocoa-700 hover:bg-cream-300 transition whitespace-nowrap">
+                        ⏳ ยังไม่ออม
+                    </button>
+                    <button onclick="setFilter('completed')" id="filter-completed" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream-200 text-cocoa-700 hover:bg-cream-300 transition whitespace-nowrap">
+                        ✅ ออมครบแล้ว
+                    </button>
+                </div>
+                <button onclick="openResetModal()" title="รีเซ็ตข้อมูล" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-200 transition active:scale-95 shrink-0" aria-label="รีเซ็ตข้อมูล">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Content Container (Cards View OR Table View) -->
+        <main id="content-container" class="space-y-3.5">
+            <!-- Dynamically Rendered by JavaScript -->
+        </main>
+
+        <!-- Empty Filter State -->
+        <div id="empty-state" class="hidden bg-cream-50 border-2 border-dashed border-cream-300 rounded-3xl p-8 text-center my-4">
+            <div class="text-4xl mb-2">🌷🐻</div>
+            <p id="empty-state-title" class="font-cute font-bold text-base text-cocoa-800">ไม่มีรายการในหมวดนี้</p>
+            <p id="empty-state-desc" class="text-xs text-cocoa-700/75 mt-1">ลองสลับไปดูรายการทั้งหมดนะ</p>
+            <button onclick="setFilter('all')" class="mt-4 px-4 py-2 rounded-xl bg-amber-400 text-cocoa-900 font-cute font-bold text-xs shadow-btn-soft active:scale-95">
+                ดูทั้งหมด 12 เดือน
+            </button>
+        </div>
+
+        <!-- Year-End Summary Footer Card -->
+        <footer class="mt-6 bg-cream-50 border-2 border-cream-300 rounded-3xl p-4 text-center shadow-planner">
+            <div class="inline-flex items-center gap-1.5 bg-mook-100 text-mook-600 font-cute font-bold text-xs px-3 py-1 rounded-full mb-2">
+                💖 สรุปเป้าหมายสิ้นปี 2570 💖
+            </div>
+            <p class="text-xs sm:text-sm text-cocoa-800 font-medium leading-relaxed">
+                <span class="text-mook-600 font-bold">น้องมุก 100,000 บาท</span> + <span class="text-bay-600 font-bold">พี่เบย์ 150,000 บาท</span><br>
+                = ยอดรวม <span class="font-cute font-bold text-base text-amber-700">250,000 บาท</span> สำเร็จไปด้วยกัน!
+            </p>
+            <p class="text-[11px] text-cocoa-700/60 mt-2">
+                💾 ระบบบันทึกการติ๊กอัตโนมัติในเครื่องนี้ สามารถปิดแล้วกลับมาติ๊กต่อได้ทุกเดือน
+            </p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Exact 12-Month Savings Plan Data for 2570 (2027)
+        const SAVINGS_PLAN = [
+            { id: 1, month: "มกราคม 70", shortMonth: "ม.ค. 70", emoji: "🌱", milestone: "เริ่มต้นก้าวแรก", mookAmount: 8300, mookCum: 8300, bayAmount: 12500, bayCum: 12500, totalCum: 20800 },
+            { id: 2, month: "กุมภาพันธ์ 70", shortMonth: "ก.พ. 70", emoji: "💕", milestone: "เดือนแห่งความรัก", mookAmount: 8300, mookCum: 16600, bayAmount: 12500, bayCum: 25000, totalCum: 41600 },
+            { id: 3, month: "มีนาคม 70", shortMonth: "มี.ค. 70", emoji: "🍀", milestone: "ครบไตรมาสแรก", mookAmount: 8300, mookCum: 24900, bayAmount: 12500, bayCum: 37500, totalCum: 62400 },
+            { id: 4, month: "เมษายน 70", shortMonth: "เม.ย. 70", emoji: "💦", milestone: "พี่เบย์แตะ 5 หมื่น!", mookAmount: 8300, mookCum: 33200, bayAmount: 12500, bayCum: 50000, totalCum: 83200 },
+            { id: 5, month: "พฤษภาคม 70", shortMonth: "พ.ค. 70", emoji: "🚀", milestone: "ทะลุแสนแรกแล้ว", mookAmount: 8300, mookCum: 41500, bayAmount: 12500, bayCum: 62500, totalCum: 104000 },
+            { id: 6, month: "มิถุนายน 70", shortMonth: "มิ.ย. 70", emoji: "🌈", milestone: "เดินทางมาครึ่งปี", mookAmount: 8300, mookCum: 49800, bayAmount: 12500, bayCum: 75000, totalCum: 124800 },
+            { id: 7, month: "กรกฎาคม 70", shortMonth: "ก.ค. 70", emoji: "🌻", milestone: "น้องมุกทะลุ 5 หมื่น!", mookAmount: 8300, mookCum: 58100, bayAmount: 12500, bayCum: 87500, totalCum: 145600 },
+            { id: 8, month: "สิงหาคม 70", shortMonth: "ส.ค. 70", emoji: "💎", milestone: "พี่เบย์แตะ 1 แสน!", mookAmount: 8300, mookCum: 66400, bayAmount: 12500, bayCum: 100000, totalCum: 166400 },
+            { id: 9, month: "กันยายน 70", shortMonth: "ก.ย. 70", emoji: "✨", milestone: "เข้าโค้งสุดท้าย", mookAmount: 8300, mookCum: 74700, bayAmount: 12500, bayCum: 112500, totalCum: 187200 },
+            { id: 10, month: "ตุลาคม 70", shortMonth: "ต.ค. 70", emoji: "🔥", milestone: "ทะลุ 2 แสนรวมกัน", mookAmount: 8300, mookCum: 83000, bayAmount: 12500, bayCum: 125000, totalCum: 208000 },
+            { id: 11, month: "พฤศจิกายน 70", shortMonth: "พ.ย. 70", emoji: "🎈", milestone: "อีกนิดเดียวจะถึงเส้นชัย", mookAmount: 8300, mookCum: 91300, bayAmount: 12500, bayCum: 137500, totalCum: 228800 },
+            { id: 12, month: "ธันวาคม 70", shortMonth: "ธ.ค. 70", emoji: "🎉", milestone: "ภารกิจสำเร็จ 100%!", mookAmount: 8700, mookCum: 100000, bayAmount: 12500, bayCum: 150000, totalCum: 250000 }
+        ];
+
+        const STORAGE_KEY = 'couple_savings_2570_mook_bay_v1';
+
+        // App State
+        let state = {
+            checks: {}, // { 1: { mook: false, bay: false }, ... }
+            viewMode: 'card', // 'card' or 'table'
+            filter: 'all' // 'all', 'pending', 'completed'
+        };
+
+        let toastTimeout = null;
+
+        // Initialize Default Checks Structure
+        function getDefaultChecks() {
+            const initial = {};
+            SAVINGS_PLAN.forEach(item => {
+                initial[item.id] = { mook: false, bay: false };
+            });
+            return initial;
+        }
+
+        // Load from localStorage safely
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.checks = { ...getDefaultChecks(), ...(parsed.checks || {}) };
+                    if (parsed.viewMode) state.viewMode = parsed.viewMode;
+                } else {
+                    state.checks = getDefaultChecks();
+                }
+            } catch (e) {
+                console.warn('Could not load saved data:', e);
+                state.checks = getDefaultChecks();
+            }
+        }
+
+        // Save to localStorage safely
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    checks: state.checks,
+                    viewMode: state.viewMode
+                }));
+            } catch (e) {
+                console.warn('Could not save data:', e);
+            }
+        }
+
+        // Format currency number with commas
+        function formatNum(num) {
+            return num.toLocaleString('th-TH');
+        }
+
+        // Show cute floating notification
+        function showToast(icon, title, msg) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+
+            container.classList.remove('opacity-0', '-translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', '-translate-y-4');
+            }, 2800);
+        }
+
+        // Trigger Confetti Effect
+        function fireConfetti(isGrandFinale = false) {
+            if (typeof confetti !== 'function') return;
+            if (isGrandFinale) {
+                confetti({
+                    particleCount: 110,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#FB7185', '#38BDF8', '#FBBF24', '#F472B6', '#60A5FA']
+                });
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 70,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#FB7185', '#FBBF24']
+                    });
+                    confetti({
+                        particleCount: 70,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#38BDF8', '#FBBF24']
+                    });
+                }, 250);
+            } else {
+                confetti({
+                    particleCount: 45,
+                    spread: 60,
+                    origin: { y: 0.75 },
+                    colors: ['#FB7185', '#38BDF8', '#FCD34D']
+                });
+            }
+        }
+
+        // Toggle Individual Person Check
+        function togglePerson(monthId, person) {
+            const current = state.checks[monthId][person];
+            const nextVal = !current;
+            state.checks[monthId][person] = nextVal;
+
+            const monthObj = SAVINGS_PLAN.find(m => m.id === monthId);
+            saveState();
+            updateDashboard();
+            renderContent();
+
+            if (nextVal) {
+                const bothDone = state.checks[monthId].mook && state.checks[monthId].bay;
+                const allYearDone = checkAllYearCompleted();
+
+                if (allYearDone) {
+                    fireConfetti(true);
+                    showToast('🏆', 'ภารกิจ 250,000 บาท สำเร็จ 100%!', 'สุดยอดมาก! น้องมุก & พี่เบย์ พิชิตเป้าหมายปี 2570 แล้ว 🎉');
+                } else if (bothDone) {
+                    fireConfetti(false);
+                    showToast('💑', `ครบคู่แล้ว! เดือน${monthObj.month}`, `${monthObj.emoji} ${monthObj.milestone} — เก่งทั้งคู่เลย!`);
+                } else if (person === 'mook') {
+                    showToast('🌷', `น้องมุกออมแล้ว +${formatNum(monthObj.mookAmount)} ฿`, `เดือน${monthObj.month} เหลือรอพี่เบย์มาเติมนะ 🐻`);
+                } else {
+                    showToast('🐻', `พี่เบย์ออมแล้ว +${formatNum(monthObj.bayAmount)} ฿`, `เดือน${monthObj.month} เหลือรอน้องมุกมาเติมนะ 🌷`);
+                }
+            }
+        }
+
+        // Toggle Both People for a Month
+        function toggleBoth(monthId) {
+            const bothDone = state.checks[monthId].mook && state.checks[monthId].bay;
+            const targetVal = !bothDone;
+            state.checks[monthId].mook = targetVal;
+            state.checks[monthId].bay = targetVal;
+
+            const monthObj = SAVINGS_PLAN.find(m => m.id === monthId);
+            saveState();
+            updateDashboard();
+            renderContent();
+
+            if (targetVal) {
+                const allYearDone = checkAllYearCompleted();
+                if (allYearDone) {
+                    fireConfetti(true);
+                    showToast('🏆', 'ภารกิจ 250,000 บาท สำเร็จ 100%!', 'ยินดีด้วยนะ! ครบทั้ง 12 เดือนแล้ว เย้ ๆ 🎉');
+                } else {
+                    fireConfetti(false);
+                    showToast('💖', `ติ๊กครบคู่ เดือน${monthObj.month}!`, `บวกเพิ่ม ${formatNum(monthObj.mookAmount + monthObj.bayAmount)} บาทเข้ากระปุก!`);
+                }
+            }
+        }
+
+        function checkAllYearCompleted() {
+            return SAVINGS_PLAN.every(m => state.checks[m.id].mook && state.checks[m.id].bay);
+        }
+
+        // Update Dashboard Summary Numbers & Progress Bars
+        function updateDashboard() {
+            let mookTotal = 0;
+            let bayTotal = 0;
+            let mookMonths = 0;
+            let bayMonths = 0;
+            let bothMonths = 0;
+
+            SAVINGS_PLAN.forEach(item => {
+                const c = state.checks[item.id];
+                if (c.mook) {
+                    mookTotal += item.mookAmount;
+                    mookMonths++;
+                }
+                if (c.bay) {
+                    bayTotal += item.bayAmount;
+                    bayMonths++;
+                }
+                if (c.mook && c.bay) {
+                    bothMonths++;
+                }
+            });
+
+            const grandTotal = mookTotal + bayTotal;
+            const grandPercent = Math.min(100, Math.round((grandTotal / 250000) * 1000) / 10);
+            const mookPercent = Math.min(100, Math.round((mookTotal / 100000) * 1000) / 10);
+            const bayPercent = Math.min(100, Math.round((bayTotal / 150000) * 1000) / 10);
+            const remaining = Math.max(0, 250000 - grandTotal);
+
+            // Grand Total DOM
+            document.getElementById('total-saved').textContent = formatNum(grandTotal);
+            document.getElementById('total-percent-badge').textContent = `${grandPercent}%`;
+            document.getElementById('total-progress-bar').style.width = `${grandPercent}%`;
+            document.getElementById('months-completed-text').textContent = `สำเร็จครบคู่ ${bothMonths} / 12 เดือน`;
+            document.getElementById('remaining-total-text').textContent = remaining === 0 ? '🎉 ครบเป้าหมายแล้ว!' : `เหลืออีก ${formatNum(remaining)} ฿`;
+
+            // Mook DOM
+            document.getElementById('mook-saved').textContent = formatNum(mookTotal);
+            document.getElementById('mook-percent').textContent = `${mookPercent}%`;
+            document.getElementById('mook-count').textContent = `${mookMonths}/12 ด.`;
+            document.getElementById('mook-progress-bar').style.width = `${mookPercent}%`;
+
+            // Bay DOM
+            document.getElementById('bay-saved').textContent = formatNum(bayTotal);
+            document.getElementById('bay-percent').textContent = `${bayPercent}%`;
+            document.getElementById('bay-count').textContent = `${bayMonths}/12 ด.`;
+            document.getElementById('bay-progress-bar').style.width = `${bayPercent}%`;
+        }
+
+        // Switch between Card View and Table View
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            saveState();
+
+            const btnCard = document.getElementById('btn-view-card');
+            const btnTable = document.getElementById('btn-view-table');
+
+            if (mode === 'card') {
+                btnCard.className = "py-2 px-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white text-cocoa-800 shadow-xs transition";
+                btnTable.className = "py-2 px-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 text-cocoa-700/75 hover:text-cocoa-800 transition";
+            } else {
+                btnTable.className = "py-2 px-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white text-cocoa-800 shadow-xs transition";
+                btnCard.className = "py-2 px-3 rounded-xl font-cute font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 text-cocoa-700/75 hover:text-cocoa-800 transition";
+            }
+
+            renderContent();
+        }
+
+        // Set Filter ('all', 'pending', 'completed')
+        function setFilter(filterType) {
+            state.filter = filterType;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream-200 text-cocoa-700 hover:bg-cream-300 transition whitespace-nowrap";
+            });
+
+            const activeBtn = document.getElementById(`filter-${filterType}`);
+            if (activeBtn) {
+                activeBtn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cocoa-800 text-white transition whitespace-nowrap";
+            }
+
+            renderContent();
+        }
+
+        // Filter Data Helper
+        function getFilteredMonths() {
+            return SAVINGS_PLAN.filter(item => {
+                const c = state.checks[item.id];
+                const isBothDone = c.mook && c.bay;
+                if (state.filter === 'completed') return isBothDone;
+                if (state.filter === 'pending') return !isBothDone;
+                return true;
+            });
+        }
+
+        // Main Render Function
+        function renderContent() {
+            const container = document.getElementById('content-container');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredMonths();
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (state.filter === 'pending') {
+                    document.getElementById('empty-state-title').textContent = 'เย้! ออมครบทุกเดือนแล้ว 🎉';
+                    document.getElementById('empty-state-desc').textContent = 'ไม่มีรายการค้างออมเหลืออยู่เลย เก่งมากทั้งคู่!';
+                } else {
+                    document.getElementById('empty-state-title').textContent = 'ยังไม่มีเดือนที่ออมครบคู่เลย';
+                    document.getElementById('empty-state-desc').textContent = 'มาเริ่มติ๊กออมเงินเดือนแรกกันเถอะ!';
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (state.viewMode === 'card') {
+                renderCardView(container, filtered);
+            } else {
+                renderTableView(container, filtered);
+            }
+        }
+
+        // Render Mobile-Friendly Thumb-Tap Cards
+        function renderCardView(container, items) {
+            container.innerHTML = items.map(item => {
+                const c = state.checks[item.id];
+                const isBothDone = c.mook && c.bay;
+                const cardBorder = isBothDone 
+                    ? 'border-emerald-300 bg-gradient-to-b from-emerald-50/60 to-cream-50' 
+                    : 'border-cream-300 bg-cream-50';
+
+                return `
+                <article class="border-2 ${cardBorder} rounded-3xl p-4 shadow-planner transition-all duration-300">
+                    <!-- Card Header: Month + Milestone + Quick Both Check -->
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-cream-200 text-cocoa-800 font-cute font-bold text-xs">
+                                    ${item.id}
+                                </span>
+                                <h3 class="font-cute font-bold text-base sm:text-lg text-cocoa-800">
+                                    ${item.month}
+                                </h3>
+                                ${isBothDone ? '<span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">ครบคู่ ✓</span>' : ''}
+                            </div>
+                            <p class="text-xs text-cocoa-700/80 mt-0.5 flex items-center gap-1">
+                                <span>${item.emoji}</span>
+                                <span>${item.milestone}</span>
+                            </p>
+                        </div>
+
+                        <!-- Quick Check Both Button -->
+                        <button onclick="toggleBoth(${item.id})" 
+                            class="check-pop px-2.5 py-1.5 rounded-xl text-[11px] font-cute font-bold border transition flex items-center gap-1 shrink-0
+                            ${isBothDone 
+                                ? 'bg-emerald-500 text-white border-emerald-600 shadow-xs' 
+                                : 'bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300'}">
+                            <span>${isBothDone ? '💖 ครบแล้ว' : '✨ ติ๊กทั้งคู่'}</span>
+                        </button>
+                    </div>
+
+                    <!-- Two Side-by-Side Interactive Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-3">
+                        
+                        <!-- Mook Tap Box -->
+                        <button onclick="togglePerson(${item.id}, 'mook')" 
+                            class="check-pop text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden
+                            ${c.mook 
+                                ? 'bg-mook-500 border-mook-600 text-white shadow-btn-mook' 
+                                : 'bg-mook-50 hover:bg-mook-100/80 border-mook-200 text-cocoa-800'}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-cute font-bold text-xs ${c.mook ? 'text-white' : 'text-mook-600'}">
+                                    🌷 น้องมุก
+                                </span>
+                                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold border
+                                    ${c.mook 
+                                        ? 'bg-white text-mook-600 border-white' 
+                                        : 'bg-white text-transparent border-mook-300'}">
+                                    ✓
+                                </span>
+                            </div>
+                            <p class="font-cute font-bold text-lg leading-tight ${c.mook ? 'text-white' : 'text-cocoa-900'}">
+                                ${formatNum(item.mookAmount)} <span class="text-xs font-normal">฿</span>
+                            </p>
+                            <p class="text-[10px] mt-1 ${c.mook ? 'text-mook-100' : 'text-cocoa-700/70'}">
+                                สะสมตามแผน: ${formatNum(item.mookCum)} ฿
+                            </p>
+                        </button>
+
+                        <!-- Bay Tap Box -->
+                        <button onclick="togglePerson(${item.id}, 'bay')" 
+                            class="check-pop text-left p-3 rounded-2xl border-2 transition-all relative overflow-hidden
+                            ${c.bay 
+                                ? 'bg-bay-500 border-bay-600 text-white shadow-btn-bay' 
+                                : 'bg-bay-50 hover:bg-bay-100/80 border-bay-200 text-cocoa-800'}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-cute font-bold text-xs ${c.bay ? 'text-white' : 'text-bay-600'}">
+                                    🐻 พี่เบย์
+                                </span>
+                                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold border
+                                    ${c.bay 
+                                        ? 'bg-white text-bay-600 border-white' 
+                                        : 'bg-white text-transparent border-bay-300'}">
+                                    ✓
+                                </span>
+                            </div>
+                            <p class="font-cute font-bold text-lg leading-tight ${c.bay ? 'text-white' : 'text-cocoa-900'}">
+                                ${formatNum(item.bayAmount)} <span class="text-xs font-normal">฿</span>
+                            </p>
+                            <p class="text-[10px] mt-1 ${c.bay ? 'text-bay-100' : 'text-cocoa-700/70'}">
+                                สะสมตามแผน: ${formatNum(item.bayCum)} ฿
+                            </p>
+                        </button>
+
+                    </div>
+
+                    <!-- Card Footer: Cumulative Plan Target -->
+                    <div class="bg-cream-100/90 rounded-xl px-3 py-1.5 border border-cream-200 flex items-center justify-between text-xs">
+                        <span class="text-cocoa-700/80">ยอดรวม 2 ฝั่งตามแผนสิ้นเดือนนี้</span>
+                        <span class="font-cute font-bold text-amber-800">${formatNum(item.totalCum)} ฿</span>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Render Compact Planner Table View
+        function renderTableView(container, items) {
+            const rowsHtml = items.map(item => {
+                const c = state.checks[item.id];
+                const isBothDone = c.mook && c.bay;
+                return `
+                <tr class="border-b border-cream-200 last:border-b-0 ${isBothDone ? 'bg-emerald-50/50' : 'bg-white/70'}">
+                    <!-- Month Column -->
+                    <td class="py-2.5 px-2.5 align-middle">
+                        <div class="font-cute font-bold text-xs text-cocoa-800 whitespace-nowrap">${item.id}. ${item.shortMonth}</div>
+                        <div class="text-[10px] text-cocoa-700/75 leading-tight mt-0.5">${item.emoji} ${item.milestone}</div>
+                    </td>
+
+                    <!-- Mook Column -->
+                    <td class="py-2.5 px-1.5 text-center align-middle bg-mook-50/60">
+                        <button onclick="togglePerson(${item.id}, 'mook')" 
+                            class="check-pop w-full py-1.5 px-1.5 rounded-xl border transition flex flex-col items-center justify-center
+                            ${c.mook 
+                                ? 'bg-mook-500 border-mook-600 text-white shadow-xs' 
+                                : 'bg-white border-mook-200 text-cocoa-800 hover:bg-mook-50'}">
+                            <span class="font-cute font-bold text-xs leading-none">${formatNum(item.mookAmount)}</span>
+                            <span class="text-[9px] mt-0.5 ${c.mook ? 'text-mook-100' : 'text-cocoa-700/60'}">(${formatNum(item.mookCum)})</span>
+                            <span class="mt-1 text-[10px] font-bold px-1.5 rounded-md ${c.mook ? 'bg-white text-mook-600' : 'bg-mook-100 text-mook-600'}">
+                                ${c.mook ? '✓ ออมแล้ว' : 'ติ๊ก'}
+                            </span>
+                        </button>
+                    </td>
+
+                    <!-- Bay Column -->
+                    <td class="py-2.5 px-1.5 text-center align-middle bg-bay-50/60">
+                        <button onclick="togglePerson(${item.id}, 'bay')" 
+                            class="check-pop w-full py-1.5 px-1.5 rounded-xl border transition flex flex-col items-center justify-center
+                            ${c.bay 
+                                ? 'bg-bay-500 border-bay-600 text-white shadow-xs' 
+                                : 'bg-white border-bay-200 text-cocoa-800 hover:bg-bay-50'}">
+                            <span class="font-cute font-bold text-xs leading-none">${formatNum(item.bayAmount)}</span>
+                            <span class="text-[9px] mt-0.5 ${c.bay ? 'text-bay-100' : 'text-cocoa-700/60'}">(${formatNum(item.bayCum)})</span>
+                            <span class="mt-1 text-[10px] font-bold px-1.5 rounded-md ${c.bay ? 'bg-white text-bay-600' : 'bg-bay-100 text-bay-600'}">
+                                ${c.bay ? '✓ ออมแล้ว' : 'ติ๊ก'}
+                            </span>
+                        </button>
+                    </td>
+
+                    <!-- Combined Total Column -->
+                    <td class="py-2.5 px-2 text-right align-middle">
+                        <span class="font-cute font-bold text-xs text-amber-800 block whitespace-nowrap">${formatNum(item.totalCum)} ฿</span>
+                        <button onclick="toggleBoth(${item.id})" class="mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-lg border transition
+                            ${isBothDone 
+                                ? 'bg-emerald-500 text-white border-emerald-600' 
+                                : 'bg-cream-200 text-cocoa-800 border-cream-300'}">
+                            ${isBothDone ? 'ครบคู่' : 'ติ๊กคู่'}
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+            <div class="bg-cream-50 border-2 border-cream-300 rounded-3xl overflow-hidden shadow-planner">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-cream-200/80 border-b-2 border-cream-300 font-cute text-xs text-cocoa-800">
+                                <th class="py-2.5 px-2.5">เดือน (70)</th>
+                                <th class="py-2.5 px-1.5 text-center bg-mook-100/80 text-mook-700">🌷 น้องมุก<br><span class="text-[9px] font-normal">(สะสม)</span></th>
+                                <th class="py-2.5 px-1.5 text-center bg-bay-100/80 text-bay-700">🐻 พี่เบย์<br><span class="text-[9px] font-normal">(สะสม)</span></th>
+                                <th class="py-2.5 px-2 text-right text-amber-800">รวมสะสม</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            `;
+        }
+
+        // Reset Modal Controls
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            const card = document.getElementById('reset-modal-card');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            const card = document.getElementById('reset-modal-card');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        function confirmResetData() {
+            state.checks = getDefaultChecks();
+            saveState();
+            updateDashboard();
+            renderContent();
+            closeResetModal();
+            showToast('🔄', 'รีเซ็ตตารางเรียบร้อย', 'เริ่มต้นภารกิจออมเงินใหม่ไปด้วยกันนะ!');
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setViewMode(state.viewMode);
+            updateDashboard();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>
